@@ -776,6 +776,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
           <option value="">OTA 全て</option>
           <option value="Booking.com">Booking.com</option>
           <option value="Airbnb">Airbnb</option>
+          <option value="Trip.com">Trip.com</option>
         </select>
         <select id="srchStatus" style="border:1.5px solid var(--b);border-radius:6px;padding:5px 8px;font-size:.78em;outline:none" onchange="renderPayTab()">
           <option value="">状態 全て</option>
@@ -805,7 +806,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
         <span style="font-size:.75em;color:var(--t2);font-weight:600;margin-left:14px">並び順：</span>
         <button id="paySortCi" class="pay-sort-btn on" onclick="setPaySortMode('ci')" style="background:var(--p);color:#fff;border:1.5px solid var(--p);padding:4px 11px;border-radius:6px;cursor:pointer;font-size:.75em;font-weight:600">IN日順</button>
         <button id="paySortPayout" class="pay-sort-btn" onclick="setPaySortMode('payout')" style="background:transparent;border:1.5px solid var(--b);color:var(--t2);padding:4px 11px;border-radius:6px;cursor:pointer;font-size:.75em;font-weight:600">Payout別</button>
-        <span style="font-size:.7em;color:var(--t3);margin-left:8px">※ Payout別はBooking.comの支払い明細PDFと突合する用</span>
+        <span style="font-size:.7em;color:var(--t3);margin-left:8px">※ Payout別はBooking.com／Trip.comの明細と突合する用</span>
       </div>
     </div>
     <div id="payImportBanner" style="display:none;background:#e8f5e9;border:1.5px solid #a5d6a7;border-radius:8px;padding:8px 14px;margin-bottom:8px;display:none;align-items:center;gap:10px;flex-wrap:wrap">
@@ -3647,9 +3648,15 @@ function renderPayTab(){
       // ヘッダ用代表お支払い日（先頭の予約から取得）
       let headerProcDate='';
       for(const b of bks){const pd=pays[b.id]||{};if(pd.payProcDate){headerProcDate=pd.payProcDate;break;}}
+      // Trip.com（2026-12-03）：処理日(payProcDate)が無いので、見出しはりそなの着金日(payDate)と「申請番号」で出す
+      const isTripGroup=bks.every(b=>String(b.s||'').includes('Trip'));
+      let headerPayDate='';
+      if(!headerProcDate&&isTripGroup){for(const b of bks){const pd=pays[b.id]||{};if(pd.payDate){headerPayDate=pd.payDate;break;}}}
+      const headerNoLabel=isTripGroup?'申請番号':'お支払い番号';
+      const headerDateHtml=headerProcDate?`お支払い日: ${headerProcDate}`:(headerPayDate?`着金日: ${headerPayDate}`:'お支払い日: －');
       const headerHtml=pid==='__nopayout__'
         ?`<tr style="background:#f5f5f5"><td colspan="9" style="padding:9px 14px;color:#666;font-size:.82em;font-weight:600;border-top:2px solid #ddd">📂 Payout番号 未紐付　／　${bks.length}件　／　合計: ¥${total.toLocaleString('ja-JP')}　<span style="font-weight:400;color:#999">（Booking.com の支払いCSVが未取込の予約や、Airbnb等の他OTA分）</span></td></tr>`
-        :`<tr style="background:#e3f2fd"><td colspan="9" style="padding:9px 14px;color:#1565c0;font-size:.83em;font-weight:600;border-top:2px solid #90caf9">📦 お支払い番号: <span style="font-family:ui-monospace,monospace">${pid}</span>　／　お支払い日: ${headerProcDate||'－'}　／　${bks.length}件　／　合計: ¥${total.toLocaleString('ja-JP')}</td></tr>`;
+        :`<tr style="background:#e3f2fd"><td colspan="9" style="padding:9px 14px;color:#1565c0;font-size:.83em;font-weight:600;border-top:2px solid #90caf9">📦 ${headerNoLabel}: <span style="font-family:ui-monospace,monospace">${pid}</span>　／　${headerDateHtml}　／　${bks.length}件　／　合計: ¥${total.toLocaleString('ja-JP')}</td></tr>`;
       return headerHtml+bks.map(renderRow).join('');
     }).join('');
   } else {
@@ -5832,7 +5839,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261125;
+const APP_VERSION = 20261203;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6370,21 +6377,35 @@ let _lastAccSnap = {};
 function _accIsEmpty(v){
   return v==null || (Array.isArray(v) ? v.length===0 : (typeof v==='object' && Object.keys(v).length===0));
 }
+// 【2026-12-03】空の印（tombstone）。月の行を全部消したとき、キーごと消す(null)と別の端末が
+// 「ローカルにしか無い月」と見て古い行を書き戻す（12/3 2026-11_manual を消したら数秒で戻った）。
+// → 消さずに [{_deleted:時刻}] を残す。受信側はこの印を取り除いて [] として扱う（表示・PDF・照合・acct_totalsは数えない）。
+// 判定は「_deleted だけを持つ要素」。旧版の画面がこの印の行を編集すると他の項目が付く→普通の行として残る。
+function _accIsTomb(r){ return !!(r && typeof r==='object' && !Array.isArray(r) && r._deleted && Object.keys(r).every(k=>k==='_deleted')); }
+function _accStrip(v){ return Array.isArray(v) ? v.filter(r=>!_accIsTomb(r)) : v; }
 function fbWriteAccDiff(v){
   if(!fbReady || !fbDB) return;
   try{
     const cur = sanitizeFbKeys(v || {});
     const updates = {};
+    const tomb = () => [{_deleted: new Date().toISOString()}];
     for(const key in cur){
-      if(_accIsEmpty(cur[key])){ if(key in _lastAccSnap) updates[key]=null; continue; }  // 空になった月は削除
+      if(_accIsEmpty(cur[key])){
+        // 空になった月：Firebaseに中身があるときだけ「空の印」を書く（印済み・未登録なら何もしない）
+        if(key in _lastAccSnap && !_accIsEmpty(_accStrip(_lastAccSnap[key]))) updates[key] = tomb();
+        continue;
+      }
       if(JSON.stringify(cur[key]) !== JSON.stringify(_lastAccSnap[key])) updates[key] = cur[key];
     }
     for(const key in _lastAccSnap){
-      if(!(key in cur)) updates[key] = null;   // ローカルで消えた月はFirebaseからも削除
+      if(!(key in cur) && !_accIsEmpty(_accStrip(_lastAccSnap[key]))) updates[key] = tomb();   // ローカルで消えた月も印で残す
     }
     if(Object.keys(updates).length) fbDB.ref('accounting').update(updates);
-    _lastAccSnap = {};
-    for(const key in cur){ if(!_accIsEmpty(cur[key])) _lastAccSnap[key] = JSON.parse(JSON.stringify(cur[key])); }
+    const next = {};
+    for(const key in _lastAccSnap){ if(_accIsEmpty(_accStrip(_lastAccSnap[key]))) next[key] = _lastAccSnap[key]; }  // 印済みの月は覚えておく
+    for(const key in cur){ if(!_accIsEmpty(cur[key])) next[key] = JSON.parse(JSON.stringify(cur[key])); }
+    for(const key in updates){ next[key] = JSON.parse(JSON.stringify(updates[key])); }
+    _lastAccSnap = next;
   }catch(e){ console.warn('fbWriteAccDiff error:', e); }
 }
 // 受信＝マージ方式。共有キーはFirebaseが正・ローカルにしか無い月キーは消さずFirebaseへ合流させる。
@@ -6403,8 +6424,10 @@ function _accApplyFbValue(val){
     }
     _lastAccSnap = JSON.parse(JSON.stringify(val));
     const upload = {};
-    for(const k in local){ if(!(k in val) && !_accIsEmpty(local[k])) upload[k] = local[k]; }
-    const merged = Object.assign({}, local, val);   // 共有キーはFirebase優先
+    for(const k in local){ if(!(k in val) && !_accIsEmpty(local[k])) upload[k] = local[k]; }   // 空の印がある月は k in val → 書き戻さない
+    const valClean = {};
+    for(const k in val){ valClean[k] = _accStrip(val[k]); }   // 空の印は取り除いて [] として持つ（2026-12-03）
+    const merged = Object.assign({}, local, valClean);   // 共有キーはFirebase優先
     _origSset(ACC_KEY, merged);                     // 受信はローカル反映のみ（echo書き込みしない）
     if(Object.keys(upload).length && fbDB){
       fbDB.ref('accounting').update(upload);
@@ -6890,7 +6913,7 @@ function renderAcc(){
   const numDisp=(val,red)=>val?`<span style="font-family:ui-monospace,monospace;font-size:.82em;${red?'color:var(--red)':''}">${fmtF(val)}</span>`:`<span style="color:#bbb;font-size:.78em">未入力</span>`;
   const manualHtml=manualRows.map((r,i)=>{
     const isEdit=_accEditRow===i;
-    const editBtn=`<button data-edit onclick="_accEditRow=${i};renderAcc()" style="border:none;background:none;cursor:pointer;color:#aaa;font-size:.8em;padding:0 3px;vertical-align:middle" title="編集">✏️</button>`;
+    const editBtn=`<button data-edit onclick="_accEditRow=${i};renderAcc()" style="border:none;background:none;cursor:pointer;color:#aaa;font-size:.8em;padding:0 3px;vertical-align:middle" title="編集">✏️</button><button data-edit onclick="deleteAccRow(${i},'${month}')" style="border:none;background:none;cursor:pointer;color:#aaa;font-size:.8em;padding:0 3px;vertical-align:middle" title="この行を削除">🗑</button>`;
     if(isEdit){
       return`<tr style="background:#f0fff4">
         <td style="${tdStyle}"><div style="display:flex;flex-direction:column;gap:3px"><input type="date" style="${inpS}width:130px" value="${r.date||''}" onchange="updateAccRow(${i},'date',this.value,'${month}')"><button data-edit onclick="_accEditRow=-1;renderAcc()" style="border:none;background:var(--p);color:#fff;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:.72em;white-space:nowrap;width:fit-content">✓ 完了</button></div></td>
@@ -7155,6 +7178,21 @@ function addAccRow(){
   savedAcc[month+'_manual'].push({date:'',desc:'スクエア',facility:'',amount:0,stay:0,comm:0});
   _accEditRow=savedAcc[month+'_manual'].length-1;
   S.set(ACC_KEY,savedAcc);renderAcc();
+}
+
+// 手動入力行の削除（2026-12-03）。最後の1行を消しても fbWriteAccDiff が「空の印」を残すので別端末から書き戻されない
+function deleteAccRow(i,month){
+  const savedAcc=S.get(ACC_KEY)||{};
+  const rows=savedAcc[month+'_manual'];
+  if(!rows||!rows[i])return;
+  const r=rows[i];
+  const yenS=v=>(Number(v)||0).toLocaleString('ja-JP');
+  const msg=`この行を削除しますか？（元に戻せません）\n\n日付：${r.date||'—'}\n内容：${r.desc||'—'}\n施設：${r.facility||'—'}\n金額：${yenS(r.amount)}　宿泊：${yenS(r.stay)}　手数料：${yenS(r.comm)}`;
+  if(!confirm(msg))return;
+  rows.splice(i,1);
+  _accEditRow=-1;
+  S.set(ACC_KEY,savedAcc);
+  renderAcc();
 }
 
 function updateAccRow(i,field,val,month){
