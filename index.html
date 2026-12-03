@@ -5839,7 +5839,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261203.1;
+const APP_VERSION = 20261203.2;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6732,6 +6732,12 @@ function renderAcc(){
     const parts=ls.map(r=>`${String(r.desc||'手動').replace(/</g,'&lt;')} ${r.amount<0?'−':'＋'}¥${Math.abs(r.amount).toLocaleString('ja-JP')}`).join('、');
     return ` <span title="この入金には「その他（手動入力）」の行が対になっています" style="display:inline-block;background:#fffde7;color:#6d4c00;border:1px solid #ffd54f;border-radius:5px;padding:1px 7px;font-size:.8em;font-weight:700;margin-left:6px">📝 注釈あり：${parts} と合わせて着金（銀行 ¥${(gAmt+adj).toLocaleString('ja-JP')}）→ 下の「その他」</span>`;
   };
+  // CSV用の備考（文字だけ・2026-12-03 友利さん「会計士さんはCSVを見ている」）
+  const linkNoteText=(key,gAmt)=>{
+    const ls=linkByPayout[key];if(!ls)return '';
+    const adj=ls.reduce((s,r)=>s+(Number(r.amount)||0),0);
+    return '注釈：この入金は「その他」の'+ls.map(r=>`${r.desc||'手動'} ${r.amount<0?'−':'＋'}${Math.abs(r.amount).toLocaleString('ja-JP')}円`).join('、')+` と合わせて着金（銀行 ${(gAmt+adj).toLocaleString('ja-JP')}円・お支払い番号 ${key}）`;
+  };
   // 銀行照合で保存した「日付＋番号ごとの入金内訳」。あれば番号別の行に分割描画する
   const deposits=savedAcc[month+'_deposits']||[];
   const depByPayout={};
@@ -6807,10 +6813,10 @@ function renderAcc(){
   const tdStyle='padding:6px 8px;border-bottom:1px solid var(--b2)';
   const hdr=`<tr><th style="${thStyle} var(--b)">入金日</th><th style="${thStyle} var(--b)">摘要</th><th style="${thStyle} var(--b)">施設名</th><th style="${thStyle} var(--b);text-align:right">入金額</th><th style="${thStyle} var(--b);text-align:right">宿泊料金</th><th style="${thStyle} var(--b);text-align:right">手数料</th></tr>`;
 
-  const renderRows=(rows,bg)=>rows.map(r=>{
+  const renderRows=(rows,bg,cn)=>rows.map(r=>{
     const rowBg=r.isAdjustment?'#fff3cd':bg;  // 調整額はクリーム色で目立たせる
     const desc=r.desc||(r.ota.includes('Airbnb')?'ペイオニア ジャパン':r.ota.includes('Trip')?'TRIP COM INTERNATIONAL':'ドイツ銀行 BOOKING.COM');
-    return `<tr data-cd="${r.date||''}" data-cs="${desc}" data-cf="${String(r.facility||'').replace(/"/g,'&quot;')}" data-ca="${r.amount||0}" data-cy="${r.stay||0}" data-cc="${r.comm||0}" style="background:${rowBg}">
+    return `<tr data-cd="${r.date||''}" data-cs="${desc}" data-cf="${String(r.facility||'').replace(/"/g,'&quot;')}" data-ca="${r.amount||0}" data-cy="${r.stay||0}" data-cc="${r.comm||0}" data-cn="${String(cn||'').replace(/"/g,'&quot;')}" style="background:${rowBg}">
     <td style="${tdStyle}">${r.date}</td>
     <td style="${tdStyle}">${desc}</td>
     <td style="${tdStyle}">${r.facility}</td>
@@ -6845,6 +6851,7 @@ function renderAcc(){
       const csvTotal=ptRow?ptRow.payoutTotal:null;
       const _ladj=(linkByPayout[key]||[]).reduce((s,r)=>s+(Number(r.amount)||0),0);
       const note=key==='__nopayout__'?'':linkNote(key,gAmt);
+      const noteTxt=key==='__nopayout__'?'':linkNoteText(key,gAmt);
       const warn=(csvTotal!=null && Math.round(gAmt)!==Math.round(csvTotal) && Math.round(gAmt+_ladj)!==Math.round(csvTotal))
         ?` <span title="会計の合計 ¥${gAmt.toLocaleString('ja-JP')}　／　CSVのお支払い総額 ¥${csvTotal.toLocaleString('ja-JP')}　／　差 ${gAmt-csvTotal>=0?'+':'−'}¥${Math.abs(gAmt-csvTotal).toLocaleString('ja-JP')}（取り込めていない予約や、Bookingの想定外手数料の可能性）" style="cursor:help">⚠️</span>`
         :'';
@@ -6884,7 +6891,7 @@ function renderAcc(){
               dA+=m.amount||0;dS+=stay;dC+=comm;
               const desc=(br.ota||'').includes('Airbnb')?'ペイオニア ジャパン':(br.ota||'').includes('Trip')?'TRIP COM INTERNATIONAL':'ドイツ銀行 BOOKING.COM';
               const memoTxt=m.memo?` <span style="color:#1565c0">（${String(m.memo).replace(/</g,'&lt;')}）</span>`:'';
-              return `<tr data-cd="${d.date||br.date||''}" data-cs="${desc}" data-cf="${String(br.facility||m.tag||'').replace(/"/g,'&quot;')}" data-ca="${m.amount||0}" data-cy="${first?(stay||0):''}" data-cc="${first?(comm||0):''}" style="background:${bg}">
+              return `<tr data-cd="${d.date||br.date||''}" data-cs="${desc}" data-cf="${String(br.facility||m.tag||'').replace(/"/g,'&quot;')}" data-ca="${m.amount||0}" data-cy="${first?(stay||0):''}" data-cc="${first?(comm||0):''}" data-cn="${String(noteTxt||'').replace(/"/g,'&quot;')}" style="background:${bg}">
               <td style="${tdStyle}">${d.date||br.date||''}</td>
               <td style="${tdStyle}">${desc}</td>
               <td style="${tdStyle}">${br.facility||m.tag||''}${memoTxt}</td>
@@ -6899,12 +6906,12 @@ function renderAcc(){
         }
         // 整合しない → 安全のため従来表示にフォールバック＋⚠️注記（お金がズレるより、まとめて出す）
         const fb=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn+note+` <span title="銀行番号別の自動振り分けが確定できなかったため、まとめて表示しています。手動で確認してください。" style="cursor:help;color:#e65100">⚠️振り分け未確定</span>`;
-        out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(fb,gAmt,gStay,gComm)+renderRows(grp,bg)});
+        out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(fb,gAmt,gStay,gComm)+renderRows(grp,bg,noteTxt)});
         return;
       }
       // ── _depositsなし（銀行照合前）：従来表示＋日付プレフィックス（番号は照合後に付く）──
       const label=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn+note;
-      out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(label,gAmt,gStay,gComm)+renderRows(grp,bg)});
+      out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(label,gAmt,gStay,gComm)+renderRows(grp,bg,noteTxt)});
     });
     // 入金日 昇順 → 銀行番号 昇順（番号なしは各日付の最後、お支払い番号なしは全体の最後）
     out.sort((a,b)=>{
@@ -6922,6 +6929,7 @@ function renderAcc(){
   // Manual rows
   const inpS='border:1px solid var(--b);border-radius:3px;padding:2px 5px;font-size:.78em;outline:none;';
   const numDisp=(val,red)=>val?`<span style="font-family:ui-monospace,monospace;font-size:.82em;${red?'color:var(--red)':''}">${fmtF(val)}</span>`:`<span style="color:#bbb;font-size:.78em">未入力</span>`;
+  const _payoutSum={};[...airbnbRows,...bookingRows,...tripRows].forEach(x=>{if(x.payoutId)_payoutSum[x.payoutId]=(_payoutSum[x.payoutId]||0)+(x.amount||0);});
   const manualHtml=manualRows.map((r,i)=>{
     const isEdit=_accEditRow===i;
     const editBtn=`<button data-edit onclick="_accEditRow=${i};renderAcc()" style="border:none;background:none;cursor:pointer;color:#aaa;font-size:.8em;padding:0 3px;vertical-align:middle" title="編集">✏️</button><button data-edit onclick="deleteAccRow(${i},'${month}')" style="border:none;background:none;cursor:pointer;color:#aaa;font-size:.8em;padding:0 3px;vertical-align:middle" title="この行を削除">🗑</button>`;
@@ -6940,6 +6948,7 @@ function renderAcc(){
     const _mki=_pdfKeysCache[month];
     let mPdfIcon='';
     const _lk=String(r.link||'').trim();
+    const _mcn=_lk?(()=>{const ls=linkByPayout[_lk]||[];const adj=ls.reduce((s,x)=>s+(Number(x.amount)||0),0);const base=_payoutSum[_lk];return `注釈：お支払い番号 ${_lk} の入金と対（OTA側 ${base!=null?base.toLocaleString('ja-JP')+'円':'—'}・銀行 ${base!=null?(base+adj).toLocaleString('ja-JP')+'円':'—'}）`;})():'';
     if(_lk){
       mPdfIcon=` <span title="この行は📦お支払い番号 ${_lk} の入金と対になっています（銀行明細PDFはその入金の行に付いています）" style="display:inline-block;background:#fffde7;color:#6d4c00;border:1px solid #ffd54f;border-radius:4px;padding:0 6px;font-size:.78em;font-weight:700;margin-left:5px">↔ 📦 ${_lk.length>14?_lk.slice(0,14)+'…':_lk} の入金に含む</span>`;
     }else if(_mki&&_mki.loaded&&!_mki.error&&_md&&_ma){
@@ -6948,7 +6957,7 @@ function renderAcc(){
         ?` <a href="${PDF_BASE}${_md}/${_mit.no}" target="_blank" rel="noopener" title="明細PDFを開く（${_md}_${_mit.no}・初回はbankのパスワード）" style="display:inline-block;background:#1565c0;color:#fff;border-radius:4px;padding:0 6px;font-size:.78em;font-weight:700;text-decoration:none;margin-left:5px">📄 PDF</a>`
         :` <span title="この明細のPDFが見つかりません（${r.date}・¥${_ma.toLocaleString('ja-JP')}）。同名のPDFをbankにアップすると表示されます" style="display:inline-block;background:#fff3e0;color:#e65100;border:1px solid #ffb74d;border-radius:4px;padding:0 6px;font-size:.78em;font-weight:700;margin-left:5px;cursor:help">⚠ PDFなし</span>`;
     }
-    return`<tr data-cd="${r.date||''}" data-cs="${String(r.desc||'').replace(/"/g,'&quot;')}" data-cf="${String(r.facility||'').replace(/"/g,'&quot;')}" data-ca="${r.amount||0}" data-cy="${r.stay||0}" data-cc="${r.comm||0}" style="background:#f0fff4">
+    return`<tr data-cd="${r.date||''}" data-cs="${String(r.desc||'').replace(/"/g,'&quot;')}" data-cf="${String(r.facility||'').replace(/"/g,'&quot;')}" data-ca="${r.amount||0}" data-cy="${r.stay||0}" data-cc="${r.comm||0}" data-cn="${_mcn.replace(/"/g,'&quot;')}" style="background:#f0fff4">
       <td style="${tdStyle}">${r.date||'—'} ${editBtn}</td>
       <td style="${tdStyle}">${r.desc||'—'}${mPdfIcon}</td>
       <td style="${tdStyle}">${r.facility||'—'}</td>
@@ -7278,11 +7287,11 @@ function dlAccExcel(){
   renderAcc();   // 会計タブを最新描画し、その「表示順そのまま」でCSV化（タブと並び・金額が一致）
   const cont=document.getElementById('accContent');
   const esc=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  let csv='入金日,摘要,施設名,入金額,宿泊料金,手数料\n';
+  let csv='入金日,摘要,施設名,入金額,宿泊料金,手数料,備考\n';
   const trs=cont?cont.querySelectorAll('tr[data-ca]'):[];
   trs.forEach(tr=>{
     const g=k=>tr.getAttribute(k)||'';
-    csv+=[g('data-cd'),g('data-cs'),g('data-cf'),g('data-ca'),g('data-cy'),g('data-cc')].map(esc).join(',')+'\n';
+    csv+=[g('data-cd'),g('data-cs'),g('data-cf'),g('data-ca'),g('data-cy'),g('data-cc'),g('data-cn')].map(esc).join(',')+'\n';
   });
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='会計_'+month+'.csv';a.click();
