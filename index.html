@@ -5839,7 +5839,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261203;
+const APP_VERSION = 20261203.1;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6723,6 +6723,15 @@ function renderAcc(){
   const pays=S.get(PAY_KEY)||{};
   const savedAcc=S.get(ACC_KEY)||{};
   const manualRows=savedAcc[month+'_manual']||[];
+  // 手動行の「対の支払い番号」(link)：OTAの見出しに注釈を出す（2026-12-03 友利さん「その他が一番下で分かりづらい」）
+  const linkByPayout={};
+  manualRows.forEach(r=>{const k=String(r.link||'').trim();if(k&&r.amount)(linkByPayout[k]=linkByPayout[k]||[]).push(r);});
+  const linkNote=(key,gAmt)=>{
+    const ls=linkByPayout[key];if(!ls)return '';
+    const adj=ls.reduce((s,r)=>s+(Number(r.amount)||0),0);
+    const parts=ls.map(r=>`${String(r.desc||'手動').replace(/</g,'&lt;')} ${r.amount<0?'−':'＋'}¥${Math.abs(r.amount).toLocaleString('ja-JP')}`).join('、');
+    return ` <span title="この入金には「その他（手動入力）」の行が対になっています" style="display:inline-block;background:#fffde7;color:#6d4c00;border:1px solid #ffd54f;border-radius:5px;padding:1px 7px;font-size:.8em;font-weight:700;margin-left:6px">📝 注釈あり：${parts} と合わせて着金（銀行 ¥${(gAmt+adj).toLocaleString('ja-JP')}）→ 下の「その他」</span>`;
+  };
   // 銀行照合で保存した「日付＋番号ごとの入金内訳」。あれば番号別の行に分割描画する
   const deposits=savedAcc[month+'_deposits']||[];
   const depByPayout={};
@@ -6834,7 +6843,9 @@ function renderAcc(){
       // CSVのお支払い総額(payoutTotal)と、会計の合計(gAmt)が食い違う＝予約の取りこぼし／想定外手数料
       const ptRow=grp.find(r=>r.payoutTotal!=null);
       const csvTotal=ptRow?ptRow.payoutTotal:null;
-      const warn=(csvTotal!=null && Math.round(gAmt)!==Math.round(csvTotal))
+      const _ladj=(linkByPayout[key]||[]).reduce((s,r)=>s+(Number(r.amount)||0),0);
+      const note=key==='__nopayout__'?'':linkNote(key,gAmt);
+      const warn=(csvTotal!=null && Math.round(gAmt)!==Math.round(csvTotal) && Math.round(gAmt+_ladj)!==Math.round(csvTotal))
         ?` <span title="会計の合計 ¥${gAmt.toLocaleString('ja-JP')}　／　CSVのお支払い総額 ¥${csvTotal.toLocaleString('ja-JP')}　／　差 ${gAmt-csvTotal>=0?'+':'−'}¥${Math.abs(gAmt-csvTotal).toLocaleString('ja-JP')}（取り込めていない予約や、Bookingの想定外手数料の可能性）" style="cursor:help">⚠️</span>`
         :'';
       if(key==='__nopayout__'){
@@ -6850,7 +6861,7 @@ function renderAcc(){
         const grpIds=new Set(grp.map(r=>r.bookingId));
         const idsOk=[...grpIds].every(id=>memIds.has(id))&&[...memIds].every(id=>grpIds.has(id));
         const amtOk=Math.round(memSum)===Math.round(gAmt);
-        const eachOk=deps.every(d=>Math.round((d.members||[]).reduce((s,m)=>s+(m.amount||0),0))===Math.round(d.amount));
+        const eachOk=deps.every(d=>Math.round((d.members||[]).reduce((s,m)=>s+(m.amount||0),0)+(Number(d.adjust)||0))===Math.round(d.amount));
         if(idsOk&&amtOk&&eachOk){
           const seen=new Set();   // 同じ予約は最初の番号行にだけ宿泊料金・手数料を計上（重複防止）
           deps.forEach((d,di)=>{
@@ -6864,7 +6875,7 @@ function renderAcc(){
                 ?` <span title="この入金のPDF(${_pk})がまだありません。upload_bank.batで対象月をアップしてください" style="display:inline-block;background:#fff3e0;color:#e65100;border:1px solid #ffb74d;border-radius:5px;padding:1px 7px;font-size:.8em;font-weight:700;margin-left:6px;cursor:help">⚠ PDFなし</span>`
                 :` <a href="${PDF_BASE}${ymd(d.date)}/${stripNo(d.bankNo)}" target="_blank" rel="noopener" title="銀行明細PDFを開く（${_pk}・初回はbankのパスワード入力）" style="display:inline-block;background:#1565c0;color:#fff;border-radius:5px;padding:1px 7px;font-size:.8em;font-weight:700;text-decoration:none;margin-left:6px">📄 PDF</a>`;
             }
-            const label=`<span style="font-family:ui-monospace,monospace">${ymd(d.date)}${noStr}</span> 📦 お支払い番号 ${key} ／ ${(d.members||[]).length}件${pdfIcon}`+(di===0?warn:'');
+            const label=`<span style="font-family:ui-monospace,monospace">${ymd(d.date)}${noStr}</span> 📦 お支払い番号 ${key} ／ ${(d.members||[]).length}件${pdfIcon}`+(di===0?warn+note:'');
             let dA=0,dS=0,dC=0;
             const memberRows=(d.members||[]).map(m=>{
               const br=byId[m.bookingId]||{};
@@ -6887,12 +6898,12 @@ function renderAcc(){
           return;
         }
         // 整合しない → 安全のため従来表示にフォールバック＋⚠️注記（お金がズレるより、まとめて出す）
-        const fb=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn+` <span title="銀行番号別の自動振り分けが確定できなかったため、まとめて表示しています。手動で確認してください。" style="cursor:help;color:#e65100">⚠️振り分け未確定</span>`;
+        const fb=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn+note+` <span title="銀行番号別の自動振り分けが確定できなかったため、まとめて表示しています。手動で確認してください。" style="cursor:help;color:#e65100">⚠️振り分け未確定</span>`;
         out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(fb,gAmt,gStay,gComm)+renderRows(grp,bg)});
         return;
       }
       // ── _depositsなし（銀行照合前）：従来表示＋日付プレフィックス（番号は照合後に付く）──
-      const label=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn;
+      const label=`<span style="font-family:ui-monospace,monospace">${ymd(grp[0].date)}</span> 📦 お支払い番号 ${key} ／ ${grp.length}件`+warn+note;
       out.push({d:grp[0].date||'',n:Number.MAX_SAFE_INTEGER,h:subRow(label,gAmt,gStay,gComm)+renderRows(grp,bg)});
     });
     // 入金日 昇順 → 銀行番号 昇順（番号なしは各日付の最後、お支払い番号なしは全体の最後）
@@ -6917,7 +6928,7 @@ function renderAcc(){
     if(isEdit){
       return`<tr style="background:#f0fff4">
         <td style="${tdStyle}"><div style="display:flex;flex-direction:column;gap:3px"><input type="date" style="${inpS}width:130px" value="${r.date||''}" onchange="updateAccRow(${i},'date',this.value,'${month}')"><button data-edit onclick="_accEditRow=-1;renderAcc()" style="border:none;background:var(--p);color:#fff;border-radius:5px;padding:2px 8px;cursor:pointer;font-size:.72em;white-space:nowrap;width:fit-content">✓ 完了</button></div></td>
-        <td style="${tdStyle}"><input style="${inpS}width:120px" value="${r.desc||''}" onchange="updateAccRow(${i},'desc',this.value,'${month}')"></td>
+        <td style="${tdStyle}"><input style="${inpS}width:120px" value="${r.desc||''}" onchange="updateAccRow(${i},'desc',this.value,'${month}')"><div style="margin-top:3px"><input style="${inpS}width:200px" value="${r.link||''}" placeholder="対の📦お支払い番号（任意）" title="OTAの入金と対になる行なら、その入金のお支払い番号を入れる。見出しに注釈が出て、銀行照合でも合わせて一致とみなす" onchange="updateAccRow(${i},'link',this.value.trim(),'${month}')"></div></td>
         <td style="${tdStyle}"><input style="${inpS}width:160px" value="${r.facility||''}" onchange="updateAccRow(${i},'facility',this.value,'${month}')"></td>
         <td style="${tdStyle};text-align:right"><input type="number" style="${inpS}width:90px;text-align:right;font-family:ui-monospace,monospace" value="${r.amount||''}" placeholder="0" onchange="updateAccRow(${i},'amount',parseInt(this.value)||0,'${month}')"></td>
         <td style="${tdStyle};text-align:right"><input type="number" style="${inpS}width:90px;text-align:right;font-family:ui-monospace,monospace" value="${r.stay||''}" placeholder="0" onchange="updateAccRow(${i},'stay',parseInt(this.value)||0,'${month}')"></td>
@@ -6928,7 +6939,10 @@ function renderAcc(){
     const _ma=parseInt(r.amount)||0;
     const _mki=_pdfKeysCache[month];
     let mPdfIcon='';
-    if(_mki&&_mki.loaded&&!_mki.error&&_md&&_ma){
+    const _lk=String(r.link||'').trim();
+    if(_lk){
+      mPdfIcon=` <span title="この行は📦お支払い番号 ${_lk} の入金と対になっています（銀行明細PDFはその入金の行に付いています）" style="display:inline-block;background:#fffde7;color:#6d4c00;border:1px solid #ffd54f;border-radius:4px;padding:0 6px;font-size:.78em;font-weight:700;margin-left:5px">↔ 📦 ${_lk.length>14?_lk.slice(0,14)+'…':_lk} の入金に含む</span>`;
+    }else if(_mki&&_mki.loaded&&!_mki.error&&_md&&_ma){
       const _mit=(_mki.items||[]).find(it=>it.date===_md&&it.amount===_ma);
       mPdfIcon=_mit
         ?` <a href="${PDF_BASE}${_md}/${_mit.no}" target="_blank" rel="noopener" title="明細PDFを開く（${_md}_${_mit.no}・初回はbankのパスワード）" style="display:inline-block;background:#1565c0;color:#fff;border-radius:4px;padding:0 6px;font-size:.78em;font-weight:700;text-decoration:none;margin-left:5px">📄 PDF</a>`
@@ -7015,7 +7029,7 @@ function getAccPayments(month){
     if(!r.amount)return;
     const d=(r.desc||'');
     const ota=(d.includes('スクエア')||d.includes('ｽｸｴｱ')||/square/i.test(d))?'Square':'その他';
-    list.push({amount:Math.round(r.amount),date:r.date||'',otaType:ota,label:'その他（'+(r.desc||'手動')+'）｜'+(r.facility||'')});
+    list.push({amount:Math.round(r.amount),date:r.date||'',otaType:ota,link:String(r.link||'').trim(),label:'その他（'+(r.desc||'手動')+'）｜'+(r.facility||'')});
   });
   return list;
 }
@@ -7085,7 +7099,9 @@ function saveDeposits(month,res){
   const toMember=p=>({tag:p.tag,bookingId:p.bookingId,amount:p.amount,memo:p.memo||''});
   (res.matched||[]).forEach(m=>{
     if(!m.acc||!m.acc.payoutId)return;   // 📦お支払い番号があるもの（Booking/Airbnb）だけ。手動・番号なしは対象外
-    deposits.push({date:m.bank.date||m.acc.date||'',bankNo:m.bank.bankNo||'',amount:m.bank.amount,otaType:m.bank.otaType,payoutId:m.acc.payoutId,members:(m.acc.pieces||[]).map(toMember)});
+    const _d={date:m.bank.date||m.acc.date||'',bankNo:m.bank.bankNo||'',amount:m.bank.amount,otaType:m.bank.otaType,payoutId:m.acc.payoutId,members:(m.acc.pieces||[]).map(toMember)};
+    if(m.adjust)_d.adjust=m.adjust;   // 手動行で調整された入金：銀行額＝内訳の合計＋adjust（2026-12-03）
+    deposits.push(_d);
   });
   (res.splitMatched||[]).forEach(s=>{
     if(!s.acc||!s.acc.payoutId)return;
@@ -7119,6 +7135,19 @@ function reconcileBank(text,month){
     let c=accPool.find(a=>!a._used&&a.amount===b.amount&&_otaMatch(a.otaType,b.otaType));
     if(!c)c=accPool.find(a=>!a._used&&a.amount===b.amount);
     if(c){c._used=true;b._used=true;matched.push({bank:b,acc:c});}
+  });
+  // ①' 手動行で調整された入金（2026-12-03）：「その他」の手動行に対の支払い番号(link)があるとき、
+  //     その支払い＋対の手動行の合計＝銀行の着金額なら一致とみなす（例：キャンセル料の違約金−15,000が差し引かれて着金）
+  accPool.filter(a=>!a._used&&a.payoutId).forEach(a=>{
+    const mans=accPool.filter(m=>!m.payoutId&&m.link&&m.link===a.payoutId);
+    if(!mans.length)return;
+    const adj=mans.reduce((s,m)=>s+(m.amount||0),0);
+    const want=a.amount+adj;
+    let b=bankPool.find(x=>!x._used&&x.amount===want&&_otaMatch(a.otaType,x.otaType)&&(!x.date||!a.date||x.date===a.date));
+    if(!b)b=bankPool.find(x=>!x._used&&x.amount===want&&_otaMatch(a.otaType,x.otaType));
+    if(!b)return;
+    a._used=true;b._used=true;mans.forEach(m=>m._used=true);
+    matched.push({bank:b,acc:a,adjust:adj,linked:mans});
   });
   // ② 分割入金：1つのお支払いが銀行で複数回に分かれて着金したケース（延泊で送金処理後に追送金 等）。
   //    残った会計側の各入金に対し、「同じ日・同じ送金元」の残り銀行入金を合算して総額が一致する組を探す。
