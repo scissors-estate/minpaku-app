@@ -853,6 +853,33 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
 
   <!-- 請求書 -->
   <div class="pane" id="invPane">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="mfb on" id="invModeA" onclick="setInvMode('agency')">🏨 民泊代行の請求書</button>
+      <button class="mfb" id="invModeC" onclick="setInvMode('clean')">🧹 清掃代行の請求書</button>
+    </div>
+    <div id="invClean" style="display:none">
+      <div class="sec">
+        <h2>🧹 清掃代行の請求書</h2>
+        <div class="inv-row"><span class="inv-lbl">お客さん：</span><select class="inv-inp" id="cinvClient" style="flex:none;width:260px" onchange="cinvExtras=[];renderCinv()"></select></div>
+        <div class="inv-row"><span class="inv-lbl">対象月：</span><select class="inv-inp" id="cinvMonth" style="flex:none;width:155px" onchange="cinvMonthChanged(false)"></select><span style="font-size:.75em;color:var(--t3)">月末締め</span></div>
+        <div class="inv-row"><span class="inv-lbl">請求日：</span><input class="inv-inp" id="cinvIssue" type="date" style="flex:none;width:170px"></div>
+        <div class="inv-row"><span class="inv-lbl">支払期限：</span><input class="inv-inp" id="cinvDue" type="date" style="flex:none;width:170px"><span style="font-size:.75em;color:var(--t3)">翌月25日が自動で入ります</span></div>
+      </div>
+      <div class="sec">
+        <h2>明細（清掃日ごと）</h2>
+        <div id="cinvBody"></div>
+      </div>
+      <div class="sec">
+        <h2>備考</h2>
+        <textarea class="inv-inp" id="cinvNote" rows="2" style="resize:vertical">振込手数料はご負担いただきますようお願い致します。</textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="inv-print" onclick="printCinv()" style="background:#90A4AE">🖨️ 下書き印刷（PDF保存もここから）</button>
+        <button class="inv-print" onclick="issueCinv()" style="background:#00897b">✅ 発行する（履歴に保存）</button>
+        <button class="inv-print" onclick="showInvHistory()" style="background:#5C6BC0">📚 発行履歴</button>
+      </div>
+    </div>
+    <div id="invAgency">
     <div class="sec">
       <h2>📄 請求書作成</h2>
       <div class="inv-row"><span class="inv-lbl">対象月：</span><select class="inv-inp" id="invMonth" style="flex:none;width:155px" onchange="buildInv()"></select></div>
@@ -879,6 +906,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
       <button class="inv-print" onclick="printInv()" style="background:#90A4AE">🖨️ 下書き印刷</button>
       <button class="inv-print" onclick="issueInv()">✅ 発行する（履歴に保存）</button>
       <button class="inv-print" onclick="showInvHistory()" style="background:#5C6BC0">📚 発行履歴</button>
+    </div>
     </div>
   </div>
   <!-- 会計 -->
@@ -2026,10 +2054,299 @@ function saveOfficeExp(office,key,val){
   computeMS();renderOps();
 }
 
+// ════════════════════════════════════════════
+//  🧹 清掃代行（2026-12-04）
+//  AirHostの施設「Clean」に手入力された清掃タスク＝よそのオーナーの部屋の清掃請負。
+//  民泊の部屋数・稼働率・売上には混ぜず、お客さん（請求先）ごとに回数×単価で数える。
+//  お客さん＝Firebase clean_clients {id:{name,prop,unit,start,kw,tag,note}}
+//  タスクの振り分け＝①手動(clean_assign) ②部屋タグ一致 ③コメントに「見分ける言葉」
+// ════════════════════════════════════════════
+const CLEAN_CL_KEY='mp_cleancl6',CLEAN_AS_KEY='mp_cleanas6',CLEAN_PROP='Clean';
+function isCleanSvc(tag){return ROOMS[tag]===CLEAN_PROP;}
+function escH(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function cleanClients(){
+  const o=S.get(CLEAN_CL_KEY)||{};
+  return Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object'&&!o[k]._deleted).map(k=>({id:k,...o[k]}))
+    .sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.name||'').localeCompare(b.name||''));
+}
+// month='YYYY-MM'（省略で全期間）。戻り＝[{tag,d:'YYYY-MM-DD',c:担当,cm:コメント,key,client:id|''|'none',how}]
+function cleanTasks(month){
+  const out=[];
+  Object.keys(CH).forEach(tag=>{
+    if(!isCleanSvc(tag))return;
+    const seen={};
+    (CH[tag]||[]).forEach(c=>{
+      const p=String(c.d||'').split(/[\/-]/);if(p.length<3)return;
+      const iso=p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(p[2]).padStart(2,'0');
+      if(month&&!iso.startsWith(month))return;
+      seen[iso]=(seen[iso]||0)+1;
+      out.push({tag,d:iso,c:c.c||'',cm:c.cm||'',n:seen[iso]-1});
+    });
+  });
+  out.sort((a,b)=>a.d.localeCompare(b.d)||a.n-b.n);
+  const as=S.get(CLEAN_AS_KEY)||{};const cls=cleanClients();
+  out.forEach(t=>{
+    t.key=(t.d+'_'+t.tag+(t.n?'_'+t.n:'')).replace(/[.#$\[\]\/]/g,'_');
+    const ov=as[t.key];
+    if(ov==='none'){t.client='none';t.how='manual';return;}
+    if(ov&&cls.some(c=>c.id===ov)){t.client=ov;t.how='manual';return;}
+    const hit=cls.find(c=>c.tag&&c.tag===t.tag)
+      ||cls.find(c=>String(c.kw||'').split(/[,、\s]+/).filter(Boolean).some(k=>t.cm.includes(k)));
+    t.client=hit?hit.id:'';t.how=hit?'auto':'';
+  });
+  return out;
+}
+// 月の清掃代行まとめ（運営タブのカード用）。sales＝税抜
+function cleanMonthSum(month){
+  const cls={};cleanClients().forEach(c=>cls[c.id]=c);
+  let cnt=0,sales=0,un=0;
+  cleanTasks(month).forEach(t=>{
+    if(t.client==='none')return;
+    if(!t.client||!cls[t.client]){un++;return;}
+    cnt++;sales+=parseInt(cls[t.client].unit)||0;
+  });
+  return{cnt,sales,un};
+}
+function setCleanAssign(key,val){
+  const as=S.get(CLEAN_AS_KEY)||{};
+  if(val)as[key]=val;else delete as[key];
+  _origSset(CLEAN_AS_KEY,as);
+  if(fbReady&&fbDB){try{fbDB.ref('clean_assign/'+key).set(val||null);}catch(e){console.warn(e);}}
+  renderCinv();try{renderOps();}catch(e){}
+}
+function saveCleanClient(id){
+  const g=f=>(document.getElementById('ccl_'+f+'_'+id)||{}).value||'';
+  const name=g('name').trim();
+  if(!name){alert('お客さんの名前（宛名）を入れてください');return;}
+  const unit=parseInt(g('unit'))||0;
+  if(unit<=0){alert('1回あたりの単価（税抜）を入れてください');return;}
+  const all=S.get(CLEAN_CL_KEY)||{};
+  const cid=id==='new'?('c'+Date.now()):id;
+  const rec={name,prop:g('prop').trim(),unit,start:g('start'),kw:g('kw').trim(),tag:g('tag').trim(),note:g('note').trim()};
+  all[cid]=rec;
+  _origSset(CLEAN_CL_KEY,all);
+  if(fbReady&&fbDB){try{fbDB.ref('clean_clients/'+cid).set(rec);}catch(e){console.warn(e);}}
+  renderRoomMgmt();try{renderOps();}catch(e){}
+}
+function delCleanClient(id){
+  const all=S.get(CLEAN_CL_KEY)||{};
+  if(!all[id])return;
+  if(!confirm(`「${all[id].name}」を清掃代行のお客さんから外しますか？\n（過去に発行した請求書の履歴は残ります）`))return;
+  all[id]={...all[id],_deleted:Date.now()};
+  _origSset(CLEAN_CL_KEY,all);
+  if(fbReady&&fbDB){try{fbDB.ref('clean_clients/'+id).set(all[id]);}catch(e){console.warn(e);}}
+  renderRoomMgmt();try{renderOps();}catch(e){}
+}
+// 部屋管理タブ：清掃代行のお客さん
+function cleanClientSectionHTML(){
+  const cls=cleanClients();
+  const inp='border:1px solid var(--b);border-radius:6px;padding:4px 8px;font-size:.82em';
+  const lbl='font-size:.75em;color:var(--t2);font-weight:600;min-width:108px';
+  const form=(c,id)=>`<div style="border:1px solid #b2dfdb;border-radius:10px;padding:12px;margin-bottom:8px;background:${id==='new'?'#f7fdfc':'#fff'}">
+      ${id==='new'?'<div style="font-size:.8em;font-weight:700;color:#00796b;margin-bottom:8px">＋ お客さんを追加</div>':''}
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">👤 宛名</span>
+        <input id="ccl_name_${id}" value="${escH(c.name)}" placeholder="例：白畑" style="${inp};width:180px"><span style="font-size:.72em;color:var(--t3)">請求書には「◯◯　様」と出ます（会社なら「株式会社◯◯ 御中」まで入れる）</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🏠 物件・部屋</span>
+        <input id="ccl_prop_${id}" value="${escH(c.prop)}" placeholder="例：理花荘 101号室" style="${inp};width:220px"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">💴 単価（税抜）</span>
+        <input id="ccl_unit_${id}" type="number" step="100" value="${c.unit||''}" placeholder="9000" style="${inp};width:110px">円／回
+        <span style="font-size:.72em;color:var(--t3)">${c.unit?'税込 '+fmtF(Math.round(c.unit*1.1)):''}</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🗓 請負開始月</span>
+        <input id="ccl_start_${id}" type="month" value="${escH(c.start)}" style="${inp}"></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🔎 見分ける言葉</span>
+        <input id="ccl_kw_${id}" value="${escH(c.kw)}" placeholder="例：理花荘" style="${inp};width:220px"><span style="font-size:.72em;color:var(--t3)">AirHostの清掃タスクのコメントにこの言葉があれば、このお客さんの清掃として数えます（複数は「、」区切り）</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🏷 AirHostの部屋名</span>
+        <input id="ccl_tag_${id}" value="${escH(c.tag)}" placeholder="（空でよい）" style="${inp};width:160px"><span style="font-size:.72em;color:var(--t3)">Clean施設の中にお客さん専用の部屋を作ったら、その部屋タイプ名を入れる（コメントより優先）</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">📝 メモ</span>
+        <input id="ccl_note_${id}" value="${escH(c.note)}" placeholder="支払条件・連絡手段など" style="${inp};flex:1;min-width:200px"></div>
+      <div style="display:flex;gap:8px">
+        <button data-edit onclick="saveCleanClient('${id}')" style="background:#00897b;color:#fff;border:none;border-radius:6px;padding:5px 14px;cursor:pointer;font-size:.82em;font-weight:600">${id==='new'?'追加':'保存'}</button>
+        ${id==='new'?'':`<button data-edit onclick="delCleanClient('${id}')" style="background:none;border:1px solid var(--red);color:var(--red);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:.8em">外す</button>`}
+      </div>
+    </div>`;
+  return `<div style="margin-bottom:12px;border:2px solid #80cbc4;border-radius:12px;overflow:hidden">
+    <div onclick="togRmBldg('bldg_cleansvc')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#e0f2f1;cursor:pointer;user-select:none">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="bldg_cleansvc_arr" style="font-size:.8em;color:#00796b">▶</span>
+        <span style="font-weight:700;font-size:.95em">🧹 清掃代行のお客さん</span>
+        <span class="pill">${cls.length}件</span>
+      </div>
+      <span style="font-size:.75em;color:#00796b">民泊の部屋とは別に数えます</span>
+    </div>
+    <div id="bldg_cleansvc" style="padding:12px;display:none">
+      <div style="font-size:.75em;color:var(--t3);margin-bottom:10px">よそのオーナーの部屋を清掃する「清掃代行」の請求先です。ここに登録すると、📄請求書タブで月ごとの請求書を作れます。運営タブの部屋数・稼働率には入りません。</div>
+      ${cls.map(c=>form(c,c.id)).join('')}
+      ${form({name:'',prop:'',unit:'',start:localMonthStr(),kw:'',tag:'',note:''},'new')}
+    </div>
+  </div>`;
+}
+
+// ── 請求書タブ：清掃代行モード ──
+let invMode='agency',cinvExtras=[];
+function setInvMode(m){
+  invMode=m;
+  document.getElementById('invAgency').style.display=m==='agency'?'':'none';
+  document.getElementById('invClean').style.display=m==='clean'?'':'none';
+  document.getElementById('invModeA').classList.toggle('on',m==='agency');
+  document.getElementById('invModeC').classList.toggle('on',m==='clean');
+  if(m==='clean')initCinv();
+}
+function initCinv(){
+  const cls=cleanClients();
+  const cs=document.getElementById('cinvClient');const keepC=cs.value;
+  cs.innerHTML=cls.map(c=>`<option value="${c.id}">${escH(c.name)}${c.prop?'（'+escH(c.prop)+'）':''}</option>`).join('');
+  if(keepC&&cls.some(c=>c.id===keepC))cs.value=keepC;
+  const months=new Set(cleanTasks().map(t=>t.d.slice(0,7)));
+  const now=new Date();months.add(localMonthStr());months.add(localMonthStr(new Date(now.getFullYear(),now.getMonth()-1,1)));
+  const ms=document.getElementById('cinvMonth');const keepM=ms.value;
+  const list=[...months].sort().reverse();
+  ms.innerHTML=list.map(m=>`<option value="${m}">${m}</option>`).join('');
+  // 既定＝先月（月初に前月分を作る運用）
+  ms.value=keepM&&list.includes(keepM)?keepM:localMonthStr(new Date(now.getFullYear(),now.getMonth()-1,1));
+  if(!document.getElementById('cinvIssue').value)document.getElementById('cinvIssue').value=localDateStr();
+  cinvMonthChanged(true);
+}
+function cinvMonthChanged(keepDue){
+  const m=document.getElementById('cinvMonth').value;
+  const due=document.getElementById('cinvDue');
+  if(m&&(!keepDue||!due.value)){   // 月末締め・翌月25日払い
+    const y=parseInt(m.slice(0,4)),mo=parseInt(m.slice(5,7));
+    due.value=localDateStr(new Date(y,mo,25));
+  }
+  cinvExtras=[];
+  renderCinv();
+}
+function cinvData(){
+  const cid=document.getElementById('cinvClient').value;
+  const month=document.getElementById('cinvMonth').value;
+  const cl=cleanClients().find(c=>c.id===cid)||null;
+  const tasks=month?cleanTasks(month):[];
+  const mine=tasks.filter(t=>t.client===cid);
+  const unit=cl?(parseInt(cl.unit)||0):0;
+  const lines=mine.map(t=>({d:t.d,desc:'清掃料金（リネン費込み）',qty:1,unit}));
+  cinvExtras.forEach(e=>{if(e.desc||e.unit)lines.push({d:e.d||'',desc:e.desc||'',qty:parseFloat(e.qty)||0,unit:parseInt(e.unit)||0});});
+  lines.sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999'));
+  const sub=lines.reduce((s2,l)=>s2+Math.round(l.qty*l.unit),0);
+  const tax=Math.round(sub*0.1);
+  return{cid,month,cl,tasks,mine,lines,sub,tax,tot:sub+tax};
+}
+function renderCinv(){
+  const pane=document.getElementById('invClean');
+  if(!pane||invMode!=='clean')return;
+  const body=document.getElementById('cinvBody');
+  const cls=cleanClients();
+  if(!cls.length){
+    body.innerHTML='<div class="nd">清掃代行のお客さんがまだ登録されていません。🏠部屋管理タブの「🧹 清掃代行のお客さん」で登録してください。</div>';
+    return;
+  }
+  const D=cinvData();
+  const opt=t=>`<select data-edit onchange="setCleanAssign('${t.key}',this.value)" style="border:1px solid var(--b);border-radius:6px;padding:3px 6px;font-size:.95em;${t.client?'':'background:#fff3e0;border-color:#fb8c00'}">
+      <option value=""${t.client===''?' selected':''}>未振り分け</option>
+      ${cls.map(c=>`<option value="${c.id}"${t.client===c.id?' selected':''}>${escH(c.name)}</option>`).join('')}
+      <option value="none"${t.client==='none'?' selected':''}>請求しない</option></select>`;
+  const dj=d=>{const p=d.split('-');return parseInt(p[1])+'/'+parseInt(p[2]);};
+  const rows=D.tasks.length?D.tasks.map(t=>`<tr style="${t.client===D.cid?'':'opacity:.6'}">
+      <td>${dj(t.d)}</td><td>${escH(t.c)}</td><td>${escH(t.cm)||'<span style="color:var(--t3)">—</span>'}</td>
+      <td>${opt(t)} ${t.how==='auto'?'<span style="font-size:.85em;color:var(--t3)">自動</span>':''}</td>
+      <td class="ra">${t.client===D.cid?fmtF(D.cl?D.cl.unit:0):'—'}</td></tr>`).join('')
+    :'<tr><td colspan="5" style="text-align:center;color:#999;padding:16px">この月の清掃代行タスクはありません（AirHostの清掃CSVを取り込むと出ます）</td></tr>';
+  const un=D.tasks.filter(t=>!t.client).length;
+  const exRows=cinvExtras.map((e,i)=>`<tr>
+      <td><input type="date" value="${escH(e.d)}" onchange="cinvExtras[${i}].d=this.value;renderCinvTotal()" style="border:1px solid var(--b);border-radius:6px;padding:3px 6px;font-size:.95em"></td>
+      <td><input value="${escH(e.desc)}" placeholder="例：当日キャンセル料／緊急対応" onchange="cinvExtras[${i}].desc=this.value;renderCinvTotal()" class="inv-inp"></td>
+      <td class="ra"><input type="number" value="${e.qty}" onchange="cinvExtras[${i}].qty=this.value;renderCinvTotal()" style="width:56px;text-align:right;border:1px solid var(--b);border-radius:6px;padding:3px 6px"></td>
+      <td class="ra"><input type="number" value="${e.unit}" onchange="cinvExtras[${i}].unit=this.value;renderCinvTotal()" style="width:90px;text-align:right;border:1px solid var(--b);border-radius:6px;padding:3px 6px"></td>
+      <td style="text-align:center"><button onclick="cinvExtras.splice(${i},1);renderCinv()" style="border:none;background:none;color:var(--red);cursor:pointer">✕</button></td></tr>`).join('');
+  body.innerHTML=`
+    ${un?`<div style="background:#fff3e0;border:1.5px solid #fb8c00;border-radius:8px;padding:8px 12px;font-size:.82em;color:#e65100;margin-bottom:10px">🔧 未振り分けの清掃が ${un}件あります。下の表でお客さんを選ぶか「請求しない」にしてください。</div>`:''}
+    <table class="inv-tbl"><thead><tr><th style="width:60px">清掃日</th><th style="width:110px">担当</th><th>AirHostのコメント</th><th style="width:190px">お客さん</th><th class="ra" style="width:90px">単価(税抜)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="font-size:.78em;color:var(--t2);font-weight:600;margin:12px 0 4px">単価のほかに足すもの（当日キャンセル・緊急対応・オプションなど。AirHostには残らないので手で入れる）</div>
+    ${cinvExtras.length?`<table class="inv-tbl"><thead><tr><th style="width:140px">日付</th><th>内容</th><th class="ra" style="width:70px">数量</th><th class="ra" style="width:100px">単価(税抜)</th><th style="width:30px"></th></tr></thead><tbody>${exRows}</tbody></table>`:''}
+    <button class="inv-add" data-edit onclick="cinvExtras.push({d:'',desc:'',qty:1,unit:0});renderCinv()">＋ 行を追加</button>
+    <div class="inv-total" id="cinvTotal"></div>`;
+  renderCinvTotal();
+}
+function renderCinvTotal(){
+  const el=document.getElementById('cinvTotal');if(!el)return;
+  const D=cinvData();
+  el.innerHTML=`<div class="inv-trow"><span>${D.mine.length}回${D.lines.length>D.mine.length?' ＋ 追加'+(D.lines.length-D.mine.length)+'行':''}　小計（税抜）</span><span>${fmtF(D.sub)}</span></div>
+    <div class="inv-trow"><span>消費税（10%）</span><span>${fmtF(D.tax)}</span></div>
+    <div class="inv-trow big"><span>請求金額</span><span>${fmtF(D.tot)}</span></div>`;
+}
+// 印刷用HTML（2026-12-04に手渡しした請求書と同じ並び）。snap＝発行履歴の再印刷
+function buildCinvHTML(snap){
+  const z=snap||(()=>{const D=cinvData();return{
+    month:D.month,issuedDate:document.getElementById('cinvIssue').value||localDateStr(),
+    due:document.getElementById('cinvDue').value||'',note:document.getElementById('cinvNote').value||'',
+    client:D.cl?{name:D.cl.name,prop:D.cl.prop||''}:{name:'',prop:''},lines:D.lines,
+    cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank}};})();
+  const jd=d=>{if(!d)return'';const p=d.split('-');return `${p[0]}年${parseInt(p[1])}月${parseInt(p[2])}日`;};
+  const jm=m=>`${m.slice(0,4)}年${parseInt(m.slice(5,7))}月`;
+  const yen=n=>Math.round(n).toLocaleString('ja-JP');
+  const sub=z.lines.reduce((a,l)=>a+Math.round(l.qty*l.unit),0),tax=Math.round(sub*0.1),tot=sub+tax;
+  const to=/(様|御中)$/.test(z.client.name)?z.client.name:z.client.name+'　様';
+  const rows=z.lines.map(l=>`<tr><td class="c">${jd(l.d)}</td><td>${escH(l.desc)}</td><td class="c">${escH(z.client.prop)}</td><td class="c">${l.qty}</td><td class="r">${yen(l.unit)}</td><td class="r">${yen(l.qty*l.unit)}</td></tr>`).join('')
+    +Array(Math.max(0,5-z.lines.length)).fill('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>').join('');
+  const adr=String(z.cfg.addr||'').replace(/^(\d{3}-\d{4})\s*/,'〒$1<br>');
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>請求書_清掃代行_${jm(z.month)}分_${escH(z.client.name)}様</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN",sans-serif;padding:34px 40px;font-size:13px;max-width:800px;margin:0 auto;color:#000}
+  h1{text-align:center;font-size:24px;font-weight:700;letter-spacing:.5em;margin-bottom:6px}
+  .idate{text-align:right;margin-bottom:22px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .to{font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .iss{font-size:12px;line-height:1.75}.iss b{font-size:14px}
+  .subj{font-size:14px;font-weight:700;margin-bottom:4px}
+  .amt{display:flex;border:2.5px solid #000;margin:18px 0 14px;width:86%}
+  .amt div{padding:8px 12px;font-weight:700}.amt .l{flex:1;text-align:center;font-size:14px;align-self:center}.amt .v{flex:1.6;text-align:center;font-size:19px}
+  .due{font-weight:700;margin-bottom:18px}
+  table.d{width:100%;border-collapse:collapse}table.d th,table.d td{border:1px solid #000;padding:6px 7px;height:30px}
+  table.d th{background:#D9E2F3;text-align:center}.c{text-align:center}.r{text-align:right}
+  table.t{border-collapse:collapse;margin-left:auto;width:50.5%}table.t td{border:1px solid #000;padding:5px 7px}
+  table.t td:first-child{text-align:center;font-weight:700;background:#F2F2F2}table.t tr:last-child td:first-child{background:#D9E2F3}
+  .blk{margin-top:22px;line-height:1.8}.blk b{display:block}
+  @media print{body{padding:10px 14px}@page{size:A4;margin:14mm}}</style></head><body>
+  <h1>請求書</h1><div class="idate">請求日：${jd(z.issuedDate)}</div>
+  <div class="head"><div><div class="to">${escH(to)}</div></div>
+    <div class="iss"><b>${escH(z.cfg.issuer)}</b><br>${adr}<br>${escH(z.cfg.tel).replace(/\s*\/\s*/,'<br>').replace(/^/,'TEL：').replace('FAX:','FAX：')}<br>登録番号：${escH(z.cfg.reg)}</div></div>
+  <div class="subj">件名：清掃代行料金　${jm(z.month)}分${z.client.prop?'（'+escH(z.client.prop)+'）':''}</div>
+  <div>下記の通りご請求申し上げます。</div>
+  <div class="amt"><div class="l">ご請求金額（税込）</div><div class="v">¥${yen(tot)}－</div></div>
+  ${z.due?`<div class="due">お支払期限：${jd(z.due)}</div>`:''}
+  <table class="d"><thead><tr><th style="width:17%">実施日</th><th>内容</th><th style="width:18%">物件</th><th style="width:7%">数量</th><th style="width:13%">単価（税別）</th><th style="width:14%">金額（税別）</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="t"><tr><td>小計（10％対象・税別）</td><td class="r" style="width:27.7%">${yen(sub)}円</td></tr><tr><td>消費税（10％）</td><td class="r">${yen(tax)}円</td></tr><tr><td>請求金額（税込）</td><td class="r">${yen(tot)}円</td></tr></table>
+  <div class="blk"><b>【お振込先】</b>${escH(z.cfg.bank).replace(/\n/g,'<br>')}</div>
+  <div class="blk"><b>【備考】</b>${escH(z.note).replace(/\n/g,'<br>')}</div>
+  <script>window.onload=()=>{window.print();}<\/script></body></html>`;
+}
+function cinvCheck(){
+  const D=cinvData();
+  if(!D.cl){alert('お客さんを選んでください');return null;}
+  if(!D.lines.length){alert('この月に請求する清掃がありません');return null;}
+  const un=D.tasks.filter(t=>!t.client).length;
+  if(un&&!confirm(`未振り分けの清掃が${un}件あります。\nこのまま進めると、その分は請求書に入りません。よろしいですか？`))return null;
+  return D;
+}
+function printCinv(){if(cinvCheck())openInvWindow(buildCinvHTML());}
+function issueCinv(){
+  const D=cinvCheck();if(!D)return;
+  if(!confirm(`${D.cl.name} 様　${D.month}分\n${D.mine.length}回・請求金額 ${fmtF(D.tot)}\n\nこの内容で発行します（発行履歴に保存されます）。よろしいですか？`))return;
+  const snap={kind:'clean',id:Date.now()+'-CLEAN',issuedAt:new Date().toISOString(),
+    issuedDate:document.getElementById('cinvIssue').value||localDateStr(),
+    month:D.month,invNum:'清掃代行',due:document.getElementById('cinvDue').value||'',
+    note:document.getElementById('cinvNote').value||'',
+    client:{id:D.cid,name:D.cl.name,prop:D.cl.prop||''},lines:JSON.parse(JSON.stringify(D.lines)),
+    cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank},total:D.tot};
+  const hist=S.get(INV_HISTORY_KEY)||[];
+  hist.push(snap);
+  S.set(INV_HISTORY_KEY,hist);
+  if(fbReady)fbWrite('invHistory',hist);
+  openInvWindow(buildCinvHTML(snap));
+}
+
 function computeMS(){
   MS={};
   const savedExp=S.get(EXP_KEY)||{};
-  const tags=Object.keys(ROOMS);
+  const tags=Object.keys(ROOMS).filter(t=>!isCleanSvc(t));   // 🧹清掃代行(Clean)は民泊の部屋に数えない（2026-12-04）
   // ④ count direct/subcon rooms (exclude offices)
   const officeTags=new Set(cfg.offices.map(o=>o.tag));
   let dR=0,sR=0;
@@ -2331,7 +2648,7 @@ function printOpsReport(){
   const pWfPct=v=>tot.sales?((v||0)/tot.sales*100).toFixed(1)+'%':'—';
   const pCc=cleanCostFor(month,'all');   // 清掃の実費（試算）：印刷版は全室（2026-10-29）
   const pMonLbl=(parseInt(String(month||'').slice(5,7),10)||'')+'月';
-  const tR=ms.tR||Object.keys(ROOMS).length;
+  const tR=ms.tR||Object.keys(ROOMS).filter(t=>!isCleanSvc(t)).length;
   const today=new Date().toLocaleDateString('ja-JP');
   // 粗利計算
   const grossProfit=tot.sales-ms.exp.tot;
@@ -2569,7 +2886,7 @@ function renderOps(){
   const showExp=fd.showExp;
   const prevSrc=getOpsPrevMS();
   const prev=prevSrc&&prevSrc.data?prevSrc.data[curM]:null;
-  const tR=ms.tR||Object.keys(ROOMS).length;
+  const tR=ms.tR||Object.keys(ROOMS).filter(t=>!isCleanSvc(t)).length;
 
   // KPI
   let occDays=tot.days||0,occTotal=tR*ms.dm||1;
@@ -3435,7 +3752,10 @@ function renderClean(){
   // 開業月フィルタ：表示日の月より開業月が未来の部屋は除外
   const openData=S.get(ROOM_OPEN_KEY)||{};
   const dsMonth=ds.slice(0,7); // "2026-04"
+  const _dsSl=ds.replace(/-/g,'/');
   const tags=Object.keys(ROOMS).filter(t=>{
+    // 🧹清掃代行(Clean)は予約を持たない＝毎日「空室」に出てしまうので、清掃タスクのある日だけ出す（2026-12-04）
+    if(isCleanSvc(t))return (CH[t]||[]).some(e=>e.d===_dsSl);
     const openFrom=openData[t];
     return !(openFrom&&openFrom>dsMonth);
   });
@@ -3454,7 +3774,7 @@ function renderClean(){
     return`<button class="mfb ${isOn?'on':''}" onclick="toggleCleaner('${c}')">${c==='all'?'全員':c}</button>`;
   }).join('');
   document.getElementById('clRow').style.display=cS.size>2?'flex':'none';
-  let cnt={t:tags.length,ci_wait:0,ci_done:0,st:0,co_wait:0,co_done:0,vc_done:0,vc_wait:0,cp:0,wn:0,dg:0};
+  let cnt={t:tags.filter(t=>!isCleanSvc(t)).length,ci_wait:0,ci_done:0,st:0,co_wait:0,co_done:0,vc_done:0,vc_wait:0,cp:0,wn:0,dg:0};
   tags.forEach(t=>{
     const r=getRoomSt(t,ds);const chkT=cleanChk(ds,t,r);
     if(['checkin','warn','unassigned','danger'].includes(r.type)){chkT?cnt.ci_done++:cnt.ci_wait++;}
@@ -4728,7 +5048,7 @@ function showInvHistory(){
     <tr style="border-bottom:1px solid #eee">
       <td style="padding:10px">${h.issuedDate||h.issuedAt.slice(0,10)}</td>
       <td style="padding:10px">${h.month}</td>
-      <td style="padding:10px;font-family:ui-monospace,monospace;font-size:.85em">${h.invNum}</td>
+      <td style="padding:10px;font-family:ui-monospace,monospace;font-size:.85em">${h.kind==='clean'?'🧹 '+escH((h.client||{}).name||'')+' 様':h.invNum}</td>
       <td style="padding:10px;text-align:right;font-family:ui-monospace,monospace">${fmtF(h.total)}</td>
       <td style="padding:10px;text-align:center;white-space:nowrap">
         <button onclick="reprintInvHistory('${h.id}')" style="background:#5C6BC0;color:#fff;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.82em">🖨️ 再印刷</button>
@@ -4767,7 +5087,7 @@ function reprintInvHistory(id){
   const hist=S.get(INV_HISTORY_KEY)||[];
   const snap=hist.find(h=>h.id===id);
   if(!snap){alert('履歴が見つかりません');return;}
-  openInvWindow(buildInvHTML(snap));
+  openInvWindow(snap.kind==='clean'?buildCinvHTML(snap):buildInvHTML(snap));
 }
 
 // ════════════════════════════════════════════
@@ -5307,7 +5627,7 @@ function swTab(id,btn){
   btn.classList.add('on');
   document.getElementById(id+'Pane').classList.add('on');
   if(id==='pay')renderPayTab();
-  if(id==='inv')populateInvMonths();
+  if(id==='inv'){populateInvMonths();if(invMode==='clean')initCinv();}
   if(id==='acc')populateAccMonths();
   if(id==='bb')renderBB();
   if(id==='weekend')renderWeekend();
@@ -5611,8 +5931,8 @@ function renderRoomMgmt(){
   if(!el)return;
   // 現在開いているセクションを記憶
   const openSecs=new Set();
-  el.querySelectorAll('[id^="bldg_"]').forEach(s=>{if(s.style.display!=='none')openSecs.add(s.id);});
-  const allTags=Object.keys(ROOMS).sort();
+  el.querySelectorAll('[id^="bldg_"]').forEach(s=>{if(!/_arr$/.test(s.id)&&s.style.display!=='none')openSecs.add(s.id);});
+  const allTags=Object.keys(ROOMS).filter(t=>!isCleanSvc(t)).sort();   // 🧹清掃代行は下の専用欄で管理
   if(!allTags.length){el.innerHTML='<div class="sec"><div class="nd">CSVを読み込むと部屋一覧が表示されます</div></div>';return;}
   const rents=S.get(ROOM_RENT_KEY)||{};
   const openData=S.get(ROOM_OPEN_KEY)||{};
@@ -5778,6 +6098,7 @@ function renderRoomMgmt(){
     ${officeSection}
     ${serviceSection}
     ${buildingHTML}
+    ${cleanClientSectionHTML()}
   </div>`;
   // 開いていたセクションを復元
   openSecs.forEach(id=>{
@@ -5839,7 +6160,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261203.2;
+const APP_VERSION = 20261204;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6081,6 +6402,18 @@ function initFirebase(){
       if(val) _origSset(AUTO_SNAP_KEY, val);
       _autoSnapSynced=true;   // 共有日付を受信＝ここで初めて朝スナップの保存判定を解禁
       checkAutoSnap();
+    });
+    // 🧹清掃代行：お客さんと振り分け（2026-12-04）。受信はローカル反映のみ（書き戻さない）
+    fbDB.ref('clean_clients').on('value', snap => {
+      _origSset(CLEAN_CL_KEY, snap.val()||{});
+      try{renderOps();}catch(e){}
+      try{if(document.getElementById('roomMgmtPane').classList.contains('on')&&!document.activeElement.id.startsWith('ccl_'))renderRoomMgmt();}catch(e){}
+      try{if(invMode==='clean')initCinv();}catch(e){}
+    });
+    fbDB.ref('clean_assign').on('value', snap => {
+      _origSset(CLEAN_AS_KEY, snap.val()||{});
+      try{renderOps();}catch(e){}
+      try{if(invMode==='clean')renderCinv();}catch(e){}
     });
     fbDB.ref('room_open').on('value', snap => {
       const val = snap.val();
