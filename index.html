@@ -53,6 +53,8 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .hdr-meta{color:rgba(255,255,255,.75);font-size:.67em;margin-top:2px}
 .hbtn{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);color:#fff;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.73em;white-space:nowrap}
 .hbtns{display:flex;gap:5px;flex-wrap:wrap}
+.hbtn{display:inline-flex;align-items:center;gap:5px}.hdr h1{display:flex;align-items:center;gap:7px}
+.hbtn svg,.hdr h1 svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.hbtn svg{width:14px;height:14px}.hdr h1 svg{width:19px;height:19px}
 .tabs{background:#fff;border-bottom:2px solid var(--b2);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:52px;z-index:98}
 .tab{flex:0 0 auto;padding:11px 16px;border:none;background:none;cursor:pointer;font-size:.85em;font-weight:500;color:var(--t2);border-bottom:3px solid transparent;white-space:nowrap}
 .tab.on{color:var(--p);border-bottom-color:var(--p)}
@@ -699,12 +701,12 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
 <!-- ════ MAIN ════ -->
 <div id="mainApp">
   <div class="hdr">
-    <div><h1>🏠 民泊運営アプリ</h1><div class="hdr-meta" id="meta">データ未読込</div></div>
+    <div><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3v-9z"/><path d="M10 20v-6h4v6"/></svg>民泊運営アプリ</h1><div class="hdr-meta" id="meta">データ未読込</div></div>
     <div class="hbtns">
-      <button class="hbtn" id="btnCsvUpdate" onclick="openModal('csvModal')">📂 CSV更新</button>
-      <button class="hbtn" id="btnSnap" onclick="openSnap()">📸 スナップ</button>
-      <button class="hbtn" id="btnSettings" onclick="openSettings()">⚙️ 設定</button>
-      <button class="hbtn" onclick="logout()" style="background:rgba(245,87,108,.25);border-color:rgba(245,87,108,.6)">🚪 ログアウト</button>
+      <button class="hbtn" id="btnCsvUpdate" onclick="openModal('csvModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>CSV更新</button>
+      <button class="hbtn" id="btnSnap" onclick="openSnap()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg>スナップ</button>
+      <button class="hbtn" id="btnSettings" onclick="openSettings()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</button>
+      <button class="hbtn" onclick="logout()" style="background:rgba(245,87,108,.25);border-color:rgba(245,87,108,.6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a1 1 0 00-1 1v14a1 1 0 001 1h4M15 8l4 4-4 4M19 12H9"/></svg>ログアウト</button>
     </div>
   </div>
   <div class="tabs">
@@ -6408,7 +6410,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.7;
+const APP_VERSION = 20261204.8;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
