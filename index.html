@@ -53,6 +53,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .hdr-meta{color:rgba(255,255,255,.75);font-size:.67em;margin-top:2px}
 .hbtn{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);color:#fff;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.73em;white-space:nowrap}
 .hbtns{display:flex;gap:5px;flex-wrap:wrap}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .hbtn{display:inline-flex;align-items:center;gap:5px}.hdr h1{display:flex;align-items:center;gap:7px}
 .hbtn svg,.hdr h1 svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.hbtn svg{width:14px;height:14px}.hdr h1 svg{width:19px;height:19px}
 .tabs{background:#fff;border-bottom:2px solid var(--b2);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:52px;z-index:98}
@@ -731,8 +732,8 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
     <div id="mtabsWrap" style="margin-bottom:14px"></div>
     <!-- ⑮ サブタブ -->
     <div style="display:flex;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.07)">
-      <button id="subRevBtn" onclick="swSubTab('rev',this)" style="flex:1;padding:10px;border:none;background:#fff;cursor:pointer;font-size:.85em;font-weight:600;color:var(--p);border-bottom:3px solid var(--p)">📈 収益</button>
-      <button id="subExpBtn" onclick="swSubTab('exp',this)" style="flex:1;padding:10px;border:none;background:#f5f5f5;cursor:pointer;font-size:.85em;font-weight:500;color:var(--t2);border-bottom:3px solid transparent">💸 支出</button>
+      <button id="subRevBtn" onclick="swSubTab('rev',this)" style="flex:1;padding:10px;border:none;background:#fff;cursor:pointer;font-size:.85em;font-weight:600;color:var(--p);border-bottom:3px solid var(--p)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>収益</button>
+      <button id="subExpBtn" onclick="swSubTab('exp',this)" style="flex:1;padding:10px;border:none;background:#f5f5f5;cursor:pointer;font-size:.85em;font-weight:500;color:var(--t2);border-bottom:3px solid transparent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/></svg>支出</button>
     </div>
     <!-- ④ Filter (収益サブタブ内) -->
     <div id="revSubPane">
@@ -743,7 +744,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
         <button class="filt-btn" onclick="setFilt('subcon',this)">代行のみ</button>
         <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
           <select id="opsPrintMonth" style="padding:6px 8px;border:1px solid var(--b);border-radius:6px;font-size:.85em"></select>
-          <button onclick="printOpsReport()" style="padding:7px 14px;background:var(--p);color:#fff;border:none;border-radius:6px;font-size:.85em;font-weight:600;cursor:pointer">🖨️ 月次レポート印刷</button>
+          <button onclick="printOpsReport()" style="padding:7px 14px;background:var(--p);color:#fff;border:none;border-radius:6px;font-size:.85em;font-weight:600;cursor:pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M7 14h10v6H7v-6z"/></svg>月次レポート印刷</button>
         </span>
       </div>
       <div id="opsContent"></div>
@@ -3090,13 +3091,13 @@ function getOpsPrevOptions(){
   const opts=[];
   const snap=S.get(SNAP_KEY);
   if(snap){
-    const lbl=snap.auto?'🌅 朝のスナップ':'📌 手動スナップ';
+    const lbl=snap.auto?'朝のスナップ':'手動スナップ';
     opts.push({value:'__manual__',label:`${lbl}（${new Date(snap.timestamp).toLocaleString('ja-JP')}）`});
   }
   const hist=(S.get(MS_HIST_KEY)||[]).filter(h=>h&&h.isoTs).slice().sort((a,b)=>b.isoTs.localeCompare(a.isoTs));
   if(hist.length>0){
-    opts.push({value:'__latest__',label:`📥 最新CSV取込（${hist[0].ts}）`});
-    hist.forEach((h,i)=>{if(i>0)opts.push({value:h.isoTs,label:`📥 ${h.ts}`});});
+    opts.push({value:'__latest__',label:`最新CSV取込（${hist[0].ts}）`});
+    hist.forEach((h,i)=>{if(i>0)opts.push({value:h.isoTs,label:`${h.ts}`});});
   }
   return opts;
 }
@@ -3154,7 +3155,7 @@ function renderOps(){
   const _prevOpts=getOpsPrevOptions();
   const _prevSelHTML=_prevOpts.length>0?`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.78em;background:#f5f7fb;padding:7px 11px;border-radius:7px;flex-wrap:wrap">
-      <span style="color:#666">📅 前回基準：</span>
+      <span style="color:#666"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>前回基準：</span>
       <select onchange="setOpsPrev(this.value)" style="border:1.5px solid var(--b);border-radius:5px;padding:3px 7px;font-size:1em;outline:none">
         ${_prevOpts.map(o=>`<option value="${o.value}"${o.value===_opsPrevSel?' selected':''}>${o.label}</option>`).join('')}
       </select>
@@ -6410,7 +6411,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.8;
+const APP_VERSION = 20261204.9;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
