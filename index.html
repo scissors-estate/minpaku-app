@@ -65,7 +65,8 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .fx-open{animation:fxPane .25s ease-out}
 .fxd{display:inline-block;animation:fxRoll .32s cubic-bezier(.2,.7,.2,1) both}
 button:not(.tab):active{transform:scale(.97)}
-.tab{position:relative;border-radius:8px 8px 0 0;transition:color .25s,background-color .25s}.tab.on{border-bottom-color:transparent;background-color:rgba(102,126,234,.28)}
+.tab svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tab{display:inline-flex;align-items:center;gap:6px;position:relative;border-radius:8px 8px 0 0;transition:color .25s,background-color .25s}.tab.on{border-bottom-color:transparent;background-color:rgba(102,126,234,.28)}
 .tab::after{content:"";position:absolute;left:50%;right:50%;bottom:-3px;height:3px;background:var(--p);transition:left .25s ease-out,right .25s ease-out}.tab.on::after{left:0;right:0}
 @media(prefers-reduced-motion:reduce){.tab,.tab::after{transition:none}.pane.on,.fx-open,.fxd{animation:none}button:not(.tab):active{transform:none}}
 @media print{.pane.on,.fx-open,.fxd{animation:none}}
@@ -707,20 +708,20 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
     </div>
   </div>
   <div class="tabs">
-    <button class="tab on" id="tabOper" onclick="swTab('ops',this)">📊 運営</button>
-    <button class="tab" id="tabDisc" onclick="swTab('disc',this)">🏷️ 割引管理</button>
-    <button class="tab" id="tabCleanSum" onclick="swTab('cleanSum',this)">🧺 清掃費まとめ</button>
-    <button class="tab" id="tabCal" onclick="swTab('cal',this)">📅 カレンダー</button>
-    <button class="tab" id="tabClean" onclick="swTab('clean',this)">🧹 清掃</button>
+    <button class="tab on" id="tabOper" onclick="swTab('ops',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>運営</button>
+    <button class="tab" id="tabDisc" onclick="swTab('disc',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.6" cy="7.6" r="1.2"/></svg>割引管理</button>
+    <button class="tab" id="tabCleanSum" onclick="swTab('cleanSum',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.5 9h-13L4 10z"/><path d="M8.5 10l2.5-6M15.5 10L13 4"/></svg>清掃費まとめ</button>
+    <button class="tab" id="tabCal" onclick="swTab('cal',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
+    <button class="tab" id="tabClean" onclick="swTab('clean',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3z"/><path d="M19 16v4M17 18h4"/></svg>清掃</button>
     <!-- 掲示板タブは使っていないため外した（2026-12-04）。戻すときは次の1行を生かす：<button class="tab" id="tabBb" onclick="swTab('bb',this)">📋 掲示板</button> ／権限の bbs 2行も戻す -->
-    <button class="tab" id="tabWeekend" onclick="swTab('weekend',this)">🗓️ 週末確認</button>
-    <button class="tab" id="tabDiff" onclick="swTab('diff',this);renderDiffTab()">🔔 予約変動</button>
-    <button class="tab" id="tabPay" onclick="swTab('pay',this)">💰 入金管理</button>
-    <button class="tab" id="tabInv" onclick="swTab('inv',this)">📄 請求書</button>
-    <button class="tab" id="tabAcc" onclick="swTab('acc',this)">📒 会計</button>
-    <button class="tab" id="tabAcct" onclick="swTab('acct',this);renderAcctTab()">📊 月次明細</button>
-    <button class="tab" id="tabRoomMgmt" onclick="swTab('roomMgmt',this)">🏠 部屋管理</button>
-    <button class="tab" id="tabUsers" onclick="swTab('users',this)">👥 ユーザー管理</button>
+    <button class="tab" id="tabWeekend" onclick="swTab('weekend',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/></svg>週末確認</button>
+    <button class="tab" id="tabDiff" onclick="swTab('diff',this);renderDiffTab()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0112 0v6l2 2H4l2-2z"/><path d="M10 22h4"/></svg>予約変動</button>
+    <button class="tab" id="tabPay" onclick="swTab('pay',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 7.5L12 12l3.5-4.5M12 12v5M9 13h6M9 15.5h6"/></svg>入金管理</button>
+    <button class="tab" id="tabInv" onclick="swTab('inv',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>請求書</button>
+    <button class="tab" id="tabAcc" onclick="swTab('acc',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M5 18a2 2 0 012-2h12M9 8h6"/></svg>会計</button>
+    <button class="tab" id="tabAcct" onclick="swTab('acct',this);renderAcctTab()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>月次明細</button>
+    <button class="tab" id="tabRoomMgmt" onclick="swTab('roomMgmt',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3v-9z"/><path d="M10 20v-6h4v6"/></svg>部屋管理</button>
+    <button class="tab" id="tabUsers" onclick="swTab('users',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M17.5 14.3c2.4.6 4 2.6 4 5.7"/></svg>ユーザー管理</button>
   </div>
 
   <!-- 運営 -->
@@ -1532,7 +1533,7 @@ function enterApp(){
   document.getElementById('mainApp').style.flexDirection='column';
   // 差分バッジ復元
   const _tabDiff=document.getElementById('tabDiff');
-  if(_tabDiff)_tabDiff.textContent='🔔 予約変動';
+  /* タブの文字は固定（線アイコンを消さないため書き換えない・2026-12-04） */
   // ユーザー権限を反映（タブの表示／非表示、view-only モード等）
   applyUserPerms();
   initApp();
@@ -5528,7 +5529,7 @@ function loadCSVs(){
     if(fbReady)fbWrite('diffReport',{ts:_diffTs,n:_diffNew,c:_diffCancelled,ch:_diffChanged});
     const _diffTotal=_diffNew.length+_diffCancelled.length+_diffChanged.length;
     const _tabDiff=document.getElementById('tabDiff');
-    if(_tabDiff)_tabDiff.textContent='🔔 予約変動';
+    /* タブの文字は固定（線アイコンを消さないため書き換えない・2026-12-04） */
     buzz([30,50,30]);
     if(_diffNew.length>0||_diffCancelled.length>0||_diffChanged.length>0)setTimeout(()=>showDiffModal(_diffNew,_diffCancelled,_diffChanged),300);
   }catch(e){
@@ -6407,7 +6408,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.6;
+const APP_VERSION = 20261204.7;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6762,7 +6763,7 @@ function initFirebase(){
       if(val){
         S.set(DIFF_KEY, val);
         const tabDiff=document.getElementById('tabDiff');
-        if(tabDiff)tabDiff.textContent='🔔 予約変動';
+        /* タブの文字は固定（線アイコンを消さないため書き換えない・2026-12-04） */
       }
     });
     fbDB.ref('discounts').on('value', snap => {
