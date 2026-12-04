@@ -58,6 +58,17 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .tab.on{color:var(--p);border-bottom-color:var(--p)}
 .pane{display:none;padding:14px;max-width:1280px;margin:0 auto;width:100%}
 .pane.on{display:block}
+/* 動き（2026-12-04）：見た目は変えず、動きだけ */
+@keyframes fxPane{from{opacity:0;transform:translateY(6px)}}
+@keyframes fxRoll{from{transform:translateY(-60%) rotateX(80deg);opacity:0}}
+.pane.on{animation:fxPane .25s ease-out}
+.fx-open{animation:fxPane .25s ease-out}
+.fxd{display:inline-block;animation:fxRoll .32s cubic-bezier(.2,.7,.2,1) both}
+button:not(.tab):active{transform:scale(.97)}
+.tab{position:relative;transition:color .25s}.tab.on{border-bottom-color:transparent}
+.tab::after{content:"";position:absolute;left:50%;right:50%;bottom:-3px;height:3px;background:var(--p);transition:left .25s ease-out,right .25s ease-out}.tab.on::after{left:0;right:0}
+@media(prefers-reduced-motion:reduce){.tab,.tab::after{transition:none}.pane.on,.fx-open,.fxd{animation:none}button:not(.tab):active{transform:none}}
+@media print{.pane.on,.fx-open,.fxd{animation:none}}
 
 /* ── YEAR / MONTH TABS ── */
 .ytabs{background:#f0f2ff;border-radius:10px 10px 0 0;overflow-x:auto;box-shadow:0 -1px 0 rgba(0,0,0,.04)}
@@ -3295,6 +3306,7 @@ function renderOps(){
 
   // ③ 表示順変更
   el.innerHTML=aliasNoticeHTML()+kpiH+wfH+expH+otaH+cmpH+roomH;
+  fxKpi(el);
   renderUtilGrid();
 }
 
@@ -3465,6 +3477,28 @@ function togSec(id){
   const open=el.style.display==='none';
   el.style.display=open?'':'none';
   if(ico)ico.textContent=open?'▼':'▶';
+  if(open){el.classList.remove('fx-open');void el.offsetWidth;el.classList.add('fx-open');}
+}
+// 運営タブの数字：前に描いたときと変わった桁だけ回す（初回は全部）。数字そのものは変えない
+let _fxPrev=null;
+function fxKpi(el){
+  try{
+    const g=el.querySelector('.kgrid');if(!g)return;
+    const vs=[...g.querySelectorAll('.kval')],now=vs.map(v=>v.textContent);
+    const prev=_fxPrev;_fxPrev=now;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    vs.forEach((v,i)=>{
+      if(v.children.length)return;
+      const t=now[i],p=prev?prev[i]:null;
+      if(p===t)return;
+      const cs=[...t],ps=p==null?[]:[...p];let k=0;
+      v.innerHTML=cs.map((c,j)=>{
+        const pc=ps[ps.length-(cs.length-j)];
+        const e=c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+        return pc===c?e:`<span class="fxd" style="animation-delay:${(k++)*22}ms">${e}</span>`;
+      }).join('');
+    });
+  }catch(e){}
 }
 
 function updExp(key,val){
@@ -6375,7 +6409,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.3;
+const APP_VERSION = 20261204.4;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
