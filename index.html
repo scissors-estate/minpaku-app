@@ -854,10 +854,10 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
   <!-- 請求書 -->
   <div class="pane" id="invPane">
     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-      <button class="mfb on" id="invModeA" onclick="setInvMode('agency')">🏨 民泊代行の請求書</button>
-      <button class="mfb" id="invModeC" onclick="setInvMode('clean')">🧹 清掃代行の請求書</button>
+      <button class="mfb on" id="invModeC" onclick="setInvMode('clean')">🧹 清掃代行の請求書</button>
+      <button class="mfb" id="invModeA" onclick="setInvMode('agency')">🏨 民泊代行の請求書</button>
     </div>
-    <div id="invClean" style="display:none">
+    <div id="invClean">
       <div class="sec">
         <h2>🧹 清掃代行の請求書</h2>
         <div class="inv-row"><span class="inv-lbl">お客さん：</span><select class="inv-inp" id="cinvClient" style="flex:none;width:260px" onchange="cinvExtras=[];renderCinv()"></select></div>
@@ -879,7 +879,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
         <button class="inv-print" onclick="showInvHistory()" style="background:#5C6BC0">📚 発行履歴</button>
       </div>
     </div>
-    <div id="invAgency">
+    <div id="invAgency" style="display:none">
     <div class="sec">
       <h2>📄 請求書作成</h2>
       <div class="inv-row"><span class="inv-lbl">対象月：</span><select class="inv-inp" id="invMonth" style="flex:none;width:155px" onchange="buildInv()"></select></div>
@@ -1364,7 +1364,20 @@ function loadCfg(){
   const u=S.get('mp_users6');if(u&&u.length)USERS=u;
   ensureUserPerms();
 }
-function saveCfg(){S.set(CONF_KEY,cfg);}
+// 【2026-12-04】請求書設定（発行元・住所・TEL・登録番号・宛先・代行費用・振込先・請求書番号）は全端末で共有（Firebase invoice_config）。
+// ・共有にまだ何も無い間は、設定画面の「保存」を押した端末の値だけが共有の元になる（他の保存では上げない＝古い端末の値で上書きしない）
+// ・家賃の初期値・直前予約注意・事務所部屋・pw は端末ごとのまま
+const CFG_SHARED=['issuer','addr','tel','reg','recip','fee','bank','nextInv'];
+let _cfgShared=false;
+function saveCfg(explicit){
+  S.set(CONF_KEY,cfg);
+  try{
+    if(typeof fbReady!=='undefined'&&fbReady&&fbDB&&(explicit||_cfgShared)){
+      const o={};CFG_SHARED.forEach(k=>{if(cfg[k]!=null&&cfg[k]!=='')o[k]=cfg[k];});
+      fbDB.ref('invoice_config').update(o);
+    }
+  }catch(e){console.warn('saveCfg share error:',e);}
+}
 
 // ════════════════════════════════════════════
 //  PASSWORD
@@ -2199,7 +2212,7 @@ function cleanClientSectionHTML(){
 }
 
 // ── 請求書タブ：清掃代行モード ──
-let invMode='agency',cinvExtras=[];
+let invMode='clean',cinvExtras=[];
 function setInvMode(m){
   invMode=m;
   document.getElementById('invAgency').style.display=m==='agency'?'':'none';
@@ -5630,7 +5643,7 @@ function saveSettings(){
   // バイブON/OFF保存
   const buzzEl=document.getElementById('setBuzz');
   if(buzzEl)localStorage.setItem(BUZZ_KEY,buzzEl.checked?'on':'off');
-  saveCfg();closeModal('settingsModal');buzz(50);alert('✅ 設定を保存しました');
+  saveCfg(true);closeModal('settingsModal');buzz(50);alert('✅ 設定を保存しました'+(typeof fbReady!=='undefined'&&fbReady?'\n（請求書設定はほかの端末にも反映されます）':''));
 }
 
 // ════════════════════════════════════════════
@@ -6177,7 +6190,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.1;
+const APP_VERSION = 20261204.2;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6419,6 +6432,14 @@ function initFirebase(){
       if(val) _origSset(AUTO_SNAP_KEY, val);
       _autoSnapSynced=true;   // 共有日付を受信＝ここで初めて朝スナップの保存判定を解禁
       checkAutoSnap();
+    });
+    // 請求書設定の共有（2026-12-04）。受信はローカル反映のみ（書き戻さない）
+    fbDB.ref('invoice_config').on('value', snap => {
+      const v = snap.val();
+      _cfgShared = !!v;
+      if(!v) return;
+      CFG_SHARED.forEach(k=>{ if(v[k]!=null) cfg[k]=v[k]; });
+      _origSset(CONF_KEY, cfg);
     });
     // 🧹清掃代行：お客さんと振り分け（2026-12-04）。受信はローカル反映のみ（書き戻さない）
     fbDB.ref('clean_clients').on('value', snap => {
