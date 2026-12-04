@@ -2202,7 +2202,7 @@ function saveCleanClient(id){
   if(unit<=0){alert('1回あたりの単価（税抜）を入れてください');return;}
   const all=S.get(CLEAN_CL_KEY)||{};
   const cid=id==='new'?('c'+Date.now()):id;
-  const rec={name,prop:g('prop').trim(),unit,start:g('start'),kw:g('kw').trim(),tag:g('tag').trim(),note:g('note').trim()};
+  const rec={name,bill:g('bill').trim(),baddr:g('baddr').trim(),prop:g('prop').trim(),unit,start:g('start'),kw:g('kw').trim(),tag:g('tag').trim(),note:g('note').trim()};
   all[cid]=rec;
   _origSset(CLEAN_CL_KEY,all);
   if(fbReady&&fbDB){try{fbDB.ref('clean_clients/'+cid).set(rec);}catch(e){console.warn(e);}}
@@ -2232,6 +2232,10 @@ function cleanClientSectionHTML(){
   const form=(c,id)=>`<div id="ccl_body_${id}" style="display:none;padding:12px;${id==='new'?'border:1px solid #b2dfdb;border-radius:10px;margin:8px 0;background:#f7fdfc':'border-top:1px dashed #b2dfdb'}">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">👤 宛名</span>
         <input id="ccl_name_${id}" value="${escH(c.name)}" placeholder="例：白畑" style="${inp};width:180px"><span style="font-size:.72em;color:var(--t3)">請求書には「◯◯　様」と出ます（会社なら「株式会社◯◯ 御中」まで入れる）</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">📮 請求先（別のとき）</span>
+        <input id="ccl_bill_${id}" value="${escH(c.bill||'')}" placeholder="例：合同会社◯◯ 御中" style="${inp};width:220px"><span style="font-size:.72em;color:var(--t3)">お客さんと請求する相手が違うときだけ入れます。入れると請求書の宛名がこちらになります（空なら上の宛名）</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🏢 請求先の住所</span>
+        <input id="ccl_baddr_${id}" value="${escH(c.baddr||'')}" placeholder="（空でよい）" style="${inp};flex:1;min-width:220px"><span style="font-size:.72em;color:var(--t3)">入れると請求書の宛名の上に出ます</span></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🏠 物件・部屋</span>
         <input id="ccl_prop_${id}" value="${escH(c.prop)}" placeholder="例：理花荘 101号室" style="${inp};width:220px"></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">💴 単価（税抜）</span>
@@ -2264,6 +2268,7 @@ function cleanClientSectionHTML(){
       ${cls.map(c=>`<div style="border:1px solid #80cbc4;border-left:6px solid #00897b;border-radius:10px;margin-bottom:8px;background:#fff;overflow:hidden">
         <div onclick="togCcl('${c.id}')" style="display:flex;align-items:center;gap:6px 12px;padding:10px 12px;cursor:pointer;flex-wrap:wrap;user-select:none">
           <span style="font-weight:700;font-size:1.02em">👤 ${escH(c.name)}</span>
+          ${c.bill?`<span style="font-size:.8em;color:var(--t2)">📮 請求先：${escH(c.bill)}</span>`:''}
           ${c.prop?`<span style="font-size:.8em;color:var(--t2)">🏠 ${escH(c.prop)}</span>`:''}
           ${c.unit?`<span style="font-size:.8em;color:var(--t2)">💴 ${fmtF(c.unit)}／回（税込 ${fmtF(Math.round(c.unit*1.1))}）</span>`:''}
           ${c.start?`<span style="font-size:.76em;color:var(--t3)">${escH(c.start)}〜</span>`:''}
@@ -2324,7 +2329,7 @@ function cvInv(month,cl,tm){
   const sub=lines.reduce((a,l)=>a+Math.round(l.qty*l.unit),0),tax=Math.round(sub*0.1);
   const fz=st>=1&&r.client;
   return{id:cvId(month,cl.id),month,cl,r,st,mine,off,lines,n:lines.filter(l=>!l.x).length,sub,tax,tot:sub+tax,
-    name:fz?r.client.name:cl.name,prop:fz?(r.client.prop||''):(cl.prop||''),
+    name:fz?r.client.name:cl.name,prop:fz?(r.client.prop||''):(cl.prop||''),bill:fz?(r.client.bill||''):(cl.bill||''),baddr:fz?(r.client.baddr||''):(cl.baddr||''),
     issue:r.issue||localDateStr(),due:r.due||localDateStr(new Date(parseInt(month.slice(0,4)),parseInt(month.slice(5,7)),25)),
     note:r.note!==undefined?r.note:CV_NOTE,issM:(r.issue||cvNextM(month)+'-01').slice(0,7)};
 }
@@ -2447,7 +2452,7 @@ function cvCur(){
 function cvOpen(month,cid){cv.open={month,cid};cvRenderEdit();window.scrollTo(0,0);}
 function cvBack(){cv.open=null;cvRenderList();}
 function cvMtab(n){document.getElementById('cvTwo').classList.toggle('showP',n===1);document.getElementById('cvMtA').classList.toggle('on',n===0);document.getElementById('cvMtB').classList.toggle('on',n===1);if(n===1)cvFitPrev();}
-function cvZ(i){return{month:i.month,issuedDate:i.issue,due:i.due,note:i.note,client:{name:i.name,prop:i.prop},lines:i.lines,
+function cvZ(i){return{month:i.month,issuedDate:i.issue,due:i.due,note:i.note,client:{name:i.name,prop:i.prop,bill:i.bill,baddr:i.baddr},lines:i.lines,
   cfg:(i.st>=1&&i.r.cfg)?i.r.cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank}};}
 function cvFitPrev(){
   const w=document.getElementById('cvPrevWrap'),f=document.getElementById('cvPrev');if(!w||!f)return;
@@ -2473,7 +2478,7 @@ function cvStep(to){
     const un=cleanTasks(i.month).filter(t=>!t.client).length;
     if(un&&!confirm(`この月には、お客さんが決まっていない清掃が${un}件あります。\nこのまま進めると、その分は請求書に入りません。よろしいですか？`))return;
     if(!confirm(`${i.name} 様　${cvJm(i.month)}分\n${i.n}回・請求金額 ${cvYen(i.tot)}\n\nこの内容で確認済みにします。よろしいですか？`))return;
-    cvSave(i.month,i.cl.id,{st:1,lines:JSON.parse(JSON.stringify(i.lines)),client:{name:i.cl.name,prop:i.cl.prop||''},
+    cvSave(i.month,i.cl.id,{st:1,lines:JSON.parse(JSON.stringify(i.lines)),client:{name:i.cl.name,prop:i.cl.prop||'',bill:i.cl.bill||'',baddr:i.cl.baddr||''},
       cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank},issue:i.issue,due:i.due,note:i.note,total:i.tot});
   }else if(to===0&&i.st===1){
     if(!confirm('確認済みを取り消して、直せる状態に戻します。よろしいですか？'))return;
@@ -2509,7 +2514,7 @@ function cvRenderEdit(){
       <button class="cv-btn" disabled title="送る仕組みはこれから作ります">💬 LINEで自動送信（準備中）</button>${pr}<button class="cv-btn" data-edit onclick="cvStep(0)">直す</button>`;hint='印刷やPDFで渡したら「渡した」を押します。ここを押すまで送付済みにはなりません。';}
   else if(i.st===2){acts=`<div class="cv-box" data-edit><label>着金確認日</label><input type="date" id="cvPaid" class="cv-in" value="${localDateStr()}"><button class="cv-btn pri" onclick="cvStep(3)">💴 入金を確認した</button></div>${pr}<button class="cv-btn" data-edit onclick="cvStep(1)">送付を取り消す</button>`;hint=`${i.r.sent?cvJd(i.r.sent)+' に':''}送付済みです。支払期限は ${cvJd(i.due)}。`;}
   else{acts=`<div class="cv-box paid"><label>着金確認日</label><input type="date" class="cv-in" data-edit value="${escH(i.r.paid||'')}" onchange="cvFld('paid',this.value);this.blur();cvRenderEdit()"><span class="cv-sub">日付は後から直せます</span></div>${pr}<button class="cv-btn" data-edit onclick="cvStep(2)">入金済みを取り消す</button>`;hint=i.r.paid?cvJd(i.r.paid)+' に着金を確認済みです。':'入金まで済んでいます。';}
-  el.innerHTML=`<div class="cv-top"><button class="cv-btn" onclick="cvBack()">← 一覧へ</button><h2>${escH(i.name)} 様　${cvJm(i.month)}分</h2>
+  el.innerHTML=`<div class="cv-top"><button class="cv-btn" onclick="cvBack()">← 一覧へ</button><h2>${escH(i.name)} 様　${cvJm(i.month)}分${i.bill?`<span class="cv-sub" style="margin-left:10px;font-weight:400">請求先：${escH(i.bill)}</span>`:''}</h2>
       <div class="cv-step">${CV_ST.map((s,n)=>`<i class="${n<i.st?'done':n===i.st?'now':''}">${n<i.st?'✓ ':''}${s}${n===3&&i.st===3&&i.r.paid?' '+cvMd(i.r.paid):''}</i>`).join('›')}</div></div>
     <div class="cv-seg cv-mtabs"><button id="cvMtA" class="on" onclick="cvMtab(0)">✏️ 明細</button><button id="cvMtB" onclick="cvMtab(1)">📄 請求書を見る</button></div>
     <div class="cv-two" id="cvTwo">
@@ -2537,7 +2542,8 @@ function buildCinvHTML(snap,noPrint){
   const jm=m=>`${m.slice(0,4)}年${parseInt(m.slice(5,7))}月`;
   const yen=n=>Math.round(n).toLocaleString('ja-JP');
   const sub=z.lines.reduce((a,l)=>a+Math.round(l.qty*l.unit),0),tax=Math.round(sub*0.1),tot=sub+tax;
-  const to=/(様|御中)$/.test(z.client.name)?z.client.name:z.client.name+'　様';
+  const toN=z.client.bill||z.client.name;const to=/(様|御中)$/.test(toN)?toN:toN+'　様';
+  const toA=String(z.client.baddr||'').replace(/^(\d{3}-\d{4})\s*/,'〒$1 ');
   const rows=z.lines.map(l=>`<tr><td class="c">${jd(l.d)}</td><td>${escH(l.desc)}</td><td class="c">${escH(z.client.prop)}</td><td class="c">${l.qty}</td><td class="r">${yen(l.unit)}</td><td class="r">${yen(l.qty*l.unit)}</td></tr>`).join('')
     +Array(Math.max(0,5-z.lines.length)).fill('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>').join('');
   const adr=String(z.cfg.addr||'').replace(/^(\d{3}-\d{4})\s*/,'〒$1<br>');
@@ -2547,6 +2553,7 @@ function buildCinvHTML(snap,noPrint){
   .idate{text-align:right;margin-bottom:22px}
   .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
   .to{font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .toa{font-size:12px;margin-bottom:5px}
   .iss{font-size:12px;line-height:1.75}.iss b{font-size:14px}
   .subj{font-size:14px;font-weight:700;margin-bottom:4px}
   .amt{display:flex;border:2.5px solid #000;margin:18px 0 14px;width:86%}
@@ -2559,7 +2566,7 @@ function buildCinvHTML(snap,noPrint){
   .blk{margin-top:22px;line-height:1.8}.blk b{display:block}
   @media print{body{padding:10px 14px}@page{size:A4;margin:14mm}}</style></head><body>
   <h1>請求書</h1><div class="idate">請求日：${jd(z.issuedDate)}</div>
-  <div class="head"><div><div class="to">${escH(to)}</div></div>
+  <div class="head"><div>${toA?`<div class="toa">${escH(toA)}</div>`:''}<div class="to">${escH(to)}</div></div>
     <div class="iss"><b>${escH(z.cfg.issuer)}</b><br>${adr}<br>${escH(z.cfg.tel).replace(/\s*\/\s*/,'<br>').replace(/^/,'TEL：').replace('FAX:','FAX：')}<br>登録番号：${escH(z.cfg.reg)}</div></div>
   <div class="subj">件名：清掃代行料金　${jm(z.month)}分${z.client.prop?'（'+escH(z.client.prop)+'）':''}</div>
   <div>下記の通りご請求申し上げます。</div>
@@ -6525,7 +6532,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261204.93;
+const APP_VERSION = 20261204.94;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
