@@ -53,6 +53,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .hdr-meta{color:rgba(255,255,255,.75);font-size:.67em;margin-top:2px}
 .hbtn{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55);color:#fff;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.73em;white-space:nowrap}
 .hbtns{display:flex;gap:5px;flex-wrap:wrap}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:currentColor;margin-right:.4em;vertical-align:.06em}.dot.sq{border-radius:2px}.dot.hol{border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .hbtn{display:inline-flex;align-items:center;gap:5px}.hdr h1{display:flex;align-items:center;gap:7px}
 .hbtn svg,.hdr h1 svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.hbtn svg{width:14px;height:14px}.hdr h1 svg{width:19px;height:19px}
@@ -787,7 +788,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
   <!-- 清掃 -->
   <div class="pane" id="cleanPane">
     <div class="cl-hdr" style="max-width:1280px;margin:0 auto;width:100%">
-      <div style="font-size:1em;font-weight:700">🧹 清掃確認ダッシュボード</div>
+      <div style="font-size:1em;font-weight:700"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3z"/><path d="M19 16v4M17 18h4"/></svg>清掃確認ダッシュボード</div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
         <div class="dnav">
           <button onclick="chgDate(-1)">←</button>
@@ -811,14 +812,14 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
         <div class="frow">
           <span class="flbl">状態：</span>
           <button class="mfb" data-sf="all" onclick="toggleState('all')">全て</button>
-          <button class="mfb on" data-sf="ci_wait" onclick="toggleState('ci_wait')" style="border-color:#c62828;color:#c62828">🔴 当日IN・🧹未</button>
-          <button class="mfb" data-sf="ci_done" onclick="toggleState('ci_done')" style="border-color:#2e7d32;color:#2e7d32">✅ 当日IN・🧹済</button>
-          <button class="mfb" data-sf="st" onclick="toggleState('st')" style="border-color:#212121;color:#212121">⬛ 滞在中</button>
-          <button class="mfb on" data-sf="co_wait" onclick="toggleState('co_wait')" style="border-color:#c62828;color:#c62828">🔴 🧹のみ・未</button>
-          <button class="mfb" data-sf="co_done" onclick="toggleState('co_done')" style="border-color:#2e7d32;color:#2e7d32">✅ 🧹のみ・済</button>
-          <button class="mfb" data-sf="vc_done" onclick="toggleState('vc_done')" style="border-color:#0288d1;color:#0288d1">✅ 空室・🧹済</button>
-          <button class="mfb on" data-sf="vc_wait" onclick="toggleState('vc_wait')" style="border-color:#c62828;color:#c62828">🔴 空室・🧹未</button>
-          <button class="mfb" data-sf="cp" onclick="toggleState('cp')" style="border-color:#e65100;color:#e65100">⬜ OUT済・清掃待ち</button>
+          <button class="mfb on" data-sf="ci_wait" onclick="toggleState('ci_wait')" style="border-color:#c62828;color:#c62828"><span class="dot"></span>当日IN・清掃未</button>
+          <button class="mfb" data-sf="ci_done" onclick="toggleState('ci_done')" style="border-color:#2e7d32;color:#2e7d32"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>当日IN・清掃済</button>
+          <button class="mfb" data-sf="st" onclick="toggleState('st')" style="border-color:#212121;color:#212121"><span class="dot sq"></span>滞在中</button>
+          <button class="mfb on" data-sf="co_wait" onclick="toggleState('co_wait')" style="border-color:#c62828;color:#c62828"><span class="dot"></span>清掃のみ・未</button>
+          <button class="mfb" data-sf="co_done" onclick="toggleState('co_done')" style="border-color:#2e7d32;color:#2e7d32"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>清掃のみ・済</button>
+          <button class="mfb" data-sf="vc_done" onclick="toggleState('vc_done')" style="border-color:#0288d1;color:#0288d1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>空室・清掃済</button>
+          <button class="mfb on" data-sf="vc_wait" onclick="toggleState('vc_wait')" style="border-color:#c62828;color:#c62828"><span class="dot"></span>空室・清掃未</button>
+          <button class="mfb" data-sf="cp" onclick="toggleState('cp')" style="border-color:#e65100;color:#e65100"><span class="dot hol"></span>OUT済・清掃待ち</button>
         </div>
         <div class="frow" id="clRow">
           <span class="flbl">クリーナー：</span>
@@ -3897,25 +3898,25 @@ function buildCard(tag,r,ds){
   // ③ Determine status line color and label
   function getStatusLine(){
     const type=r.type;
-    if(type==='staying') return{cls:'sl-black',lcls:'sl-label-black',icon:'⬛',text:'滞在中'};
+    if(type==='staying') return{cls:'sl-black',lcls:'sl-label-black',icon:'<span class="dot sq"></span>',text:'滞在中'};
     if(['checkin','warn','unassigned','danger'].includes(type)){
-      if(chk) return{cls:'sl-green',lcls:'sl-label-green',icon:'✅',text:'当日IN・🧹済'};
-      else return{cls:'sl-red',lcls:'sl-label-red',icon:'🔴',text:'当日IN・🧹未'};
+      if(chk) return{cls:'sl-green',lcls:'sl-label-green',icon:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',text:'当日IN・清掃済'};
+      else return{cls:'sl-red',lcls:'sl-label-red',icon:'<span class="dot"></span>',text:'当日IN・清掃未'};
     }
     if(type==='cleanonly'){
-      if(chk) return{cls:'sl-green',lcls:'sl-label-green',icon:'✅',text:'🧹のみ・済'};
+      if(chk) return{cls:'sl-green',lcls:'sl-label-green',icon:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',text:'清掃のみ・済'};
       else{
         const nbIn=r.nb?`（IN ${fd2(r.nb.ci)}）`:'';
-        return{cls:'sl-red',lcls:'sl-label-red',icon:'🔴',text:'🧹のみ・未'+nbIn};
+        return{cls:'sl-red',lcls:'sl-label-red',icon:'<span class="dot"></span>',text:'清掃のみ・未'+nbIn};
       }
     }
     if(type==='co_pending'){
       const cleanDate=fd2(r.futureClean.d.replace(/\//g,'-'));
-      return{cls:'sl-orange',lcls:'sl-label-orange',icon:'⬜',text:`OUT済・清掃待ち（清掃:${cleanDate}）`};
+      return{cls:'sl-orange',lcls:'sl-label-orange',icon:'<span class="dot hol"></span>',text:`OUT済・清掃待ち（清掃:${cleanDate}）`};
     }
     if(type==='vacant'){
-      if(chk) return{cls:'sl-blue',lcls:'sl-label-blue',icon:'✅',text:'空室・🧹済'};
-      return{cls:'sl-red',lcls:'sl-label-red',icon:'🔴',text:'空室・🧹未（清掃予定なし）'};
+      if(chk) return{cls:'sl-blue',lcls:'sl-label-blue',icon:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',text:'空室・清掃済'};
+      return{cls:'sl-red',lcls:'sl-label-red',icon:'<span class="dot"></span>',text:'空室・清掃未（清掃予定なし）'};
     }
     return{cls:'sl-gray',lcls:'sl-label-gray',icon:'○',text:'空室'};
   }
@@ -4038,13 +4039,13 @@ function renderClean(){
   });
   document.getElementById('csum').innerHTML=`
     <div class="sc t"><div class="sclbl">全部屋</div><div class="scval">${cnt.t}</div><div class="scb">合計</div></div>
-    <div class="sc dg"><div class="sclbl">当日IN・🧹未</div><div class="scval" style="color:var(--red)">${cnt.ci_wait}</div><div class="scb">清掃待ち</div></div>
-    <div class="sc ci"><div class="sclbl">当日IN・🧹済</div><div class="scval" style="color:var(--green)">${cnt.ci_done}</div><div class="scb">清掃完了</div></div>
+    <div class="sc dg"><div class="sclbl">当日IN・清掃未</div><div class="scval" style="color:var(--red)">${cnt.ci_wait}</div><div class="scb">清掃待ち</div></div>
+    <div class="sc ci"><div class="sclbl">当日IN・清掃済</div><div class="scval" style="color:var(--green)">${cnt.ci_done}</div><div class="scb">清掃完了</div></div>
     <div class="sc st"><div class="sclbl">滞在中</div><div class="scval">${cnt.st}</div><div class="scb">宿泊中</div></div>
-    <div class="sc dg"><div class="sclbl">🧹のみ・未</div><div class="scval" style="color:var(--red)">${cnt.co_wait}</div><div class="scb">清掃待ち</div></div>
-    <div class="sc ci"><div class="sclbl">🧹のみ・済</div><div class="scval" style="color:var(--green)">${cnt.co_done}</div><div class="scb">清掃完了</div></div>
-    <div class="sc dg"><div class="sclbl">空室・🧹未</div><div class="scval" style="color:var(--red)">${cnt.vc_wait}</div><div class="scb">清掃待ち</div></div>
-    <div class="sc" style="border-left-color:#0288d1"><div class="sclbl">空室・🧹済</div><div class="scval" style="color:#0288d1">${cnt.vc_done}</div><div class="scb">完了</div></div>
+    <div class="sc dg"><div class="sclbl">清掃のみ・未</div><div class="scval" style="color:var(--red)">${cnt.co_wait}</div><div class="scb">清掃待ち</div></div>
+    <div class="sc ci"><div class="sclbl">清掃のみ・済</div><div class="scval" style="color:var(--green)">${cnt.co_done}</div><div class="scb">清掃完了</div></div>
+    <div class="sc dg"><div class="sclbl">空室・清掃未</div><div class="scval" style="color:var(--red)">${cnt.vc_wait}</div><div class="scb">清掃待ち</div></div>
+    <div class="sc" style="border-left-color:#0288d1"><div class="sclbl">空室・清掃済</div><div class="scval" style="color:#0288d1">${cnt.vc_done}</div><div class="scb">完了</div></div>
     <div class="sc" style="border-left-color:#e65100"><div class="sclbl">OUT済・清掃待ち</div><div class="scval" style="color:#e65100">${cnt.cp}</div><div class="scb">ブロック中</div></div>
     <div class="sc wn"><div class="sclbl">要注意</div><div class="scval">${cnt.wn}</div><div class="scb">同日入替等</div></div>`;
   const ord={danger:0,unassigned:1,warn:2,checkin:3,cleanonly:4,staying:5,co_pending:6,vacant:7};
@@ -6411,7 +6412,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.91;
+const APP_VERSION = 20261204.92;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
