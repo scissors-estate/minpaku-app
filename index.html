@@ -386,6 +386,54 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 .rchk input{width:14px;height:14px;cursor:pointer;accent-color:#639922;flex-shrink:0}
 .rchk span{font-size:.68em;font-weight:500;color:var(--t2)}
 .nd{background:#fff;border-radius:9px;padding:26px 14px;text-align:center;color:var(--t3);font-size:.83em;border:1px dashed var(--b)}
+/* 請求書タブ：清掃代行（2026-12-04 作り直し） */
+.cv-bar{padding:12px 14px}.cv-frow{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}.cv-frow+.cv-frow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--b)}
+.cv-f{display:flex;align-items:center;gap:6px;font-size:.85em;flex-wrap:wrap}.cv-f label{font-size:.78em;font-weight:700;color:var(--t2)}
+.cv-in{font-family:inherit;font-size:.9em;border:1.5px solid var(--b);border-radius:7px;padding:5px 8px;background:#fff;max-width:100%}
+.cv-nav{border:1.5px solid var(--b);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.cv-btn{border:1.5px solid var(--b);background:#fff;border-radius:8px;padding:7px 14px;font-size:.85em;font-weight:600;color:var(--t2);cursor:pointer;font-family:inherit}
+.cv-btn.sm{padding:4px 10px;font-size:.78em}.cv-btn.pri{background:#00897b;border-color:#00897b;color:#fff}.cv-btn.pur{background:var(--p);border-color:var(--p);color:#fff}.cv-btn:disabled{opacity:.45;cursor:not-allowed}
+.cv-seg{display:inline-flex;border:1.5px solid var(--b);border-radius:99px;overflow:hidden;font-size:.8em}
+.cv-seg button{border:0;background:#fff;padding:5px 12px;color:var(--t2);cursor:pointer;font-family:inherit}.cv-seg button.on{background:var(--p);color:#fff;font-weight:700}
+.cv-chipb{border:1.5px solid var(--b);background:#fff;border-radius:99px;padding:3px 10px;font-size:.78em;color:var(--t2);margin-right:4px;cursor:pointer;font-family:inherit}.cv-chipb.on{font-weight:700;border-color:transparent}
+.cv-chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.75em;font-weight:700;white-space:nowrap}
+.cv-c0{background:#eceff1;color:#546e7a}.cv-c1{background:#e3f2fd;color:#1565c0}.cv-c2{background:#e8f5e9;color:#2e7d32}.cv-c3{background:#f3e5f5;color:#6a1b9a}
+.cv-res{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-bottom:6px}
+.cv-res h2{margin:0;padding:0;border:0;font-size:1.2em}
+.cv-sumline{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.82em;color:var(--t2)}.cv-sumline b{color:var(--t);font-size:1.15em}
+.cv-hint{font-size:.74em;color:var(--t3);margin-top:6px}.cv-sub{font-size:.78em;color:var(--t2)}
+.cv-warn{background:#fff3e0;border:1px solid #ffcc80;border-radius:10px;padding:10px 12px;font-size:.85em;margin-bottom:14px}
+.cv-wrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cv-scroll{overflow-x:auto}
+.cv-list{width:100%;border-collapse:collapse}
+.cv-list th{font-size:.72em;color:var(--t2);text-align:left;padding:6px 8px;border-bottom:2px solid var(--b);white-space:nowrap}
+.cv-list td{padding:11px 8px;border-bottom:1px solid var(--b2);vertical-align:middle;font-size:.9em}
+.cv-list .ra{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-list tr.cv-r{cursor:pointer}.cv-list tr.cv-r:hover{background:#f7f8ff}
+.cv-nm{font-weight:700;white-space:nowrap}.cv-list td.cv-mhead{background:#f0f2ff;font-weight:700;font-size:.82em;padding:6px 8px}.cv-list td.cv-none{color:var(--t3);text-align:center}
+.cv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.cv-top h2{margin:0;font-size:1.1em}
+.cv-step{display:flex;align-items:center;gap:6px;font-size:.78em;color:var(--t3);margin-left:auto;flex-wrap:wrap}
+.cv-step i{font-style:normal;padding:4px 10px;border-radius:99px;background:#eceff1}.cv-step i.done{background:#e0f2f1;color:#00897b;font-weight:700}.cv-step i.now{background:#00897b;color:#fff;font-weight:700}
+.cv-two{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:14px;align-items:start}
+.cv-ln{display:grid;grid-template-columns:22px 52px 1fr 80px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b2);font-size:.86em}
+.cv-cm{color:var(--t2);font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-ln .ra{text-align:right}
+.cv-ln.off{opacity:.45;text-decoration:line-through}
+.cv-ex{display:grid;grid-template-columns:128px 1fr 52px 84px 34px;gap:6px;margin-top:6px}.cv-ex .cv-in{min-width:0;width:100%}.cv-ex .cv-btn{padding:2px}
+.cv-tot{margin-top:12px;padding:10px 12px;background:#f7f8ff;border-radius:8px;font-size:.85em;text-align:right}.cv-tot b{color:var(--p);font-size:1.1em}
+.cv-fld{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.88em;flex-wrap:wrap}.cv-fld label{min-width:64px;color:var(--t2);font-weight:600;font-size:.85em}
+.cv-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cv-box{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f1f8f6;border-radius:8px;padding:8px 10px}.cv-box label{font-size:.82em;font-weight:700;color:#00897b}
+.cv-box.paid{background:#f3e5f5}.cv-box.paid label{color:#6a1b9a}
+.cv-paperwrap{background:#dfe3f3;border-radius:12px;padding:12px;position:sticky;top:10px}
+.cv-two>*{min-width:0}#cvPrevWrap{position:relative;width:100%;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}#cvPrev{position:absolute;top:0;left:0}
+#cvPrev{width:800px;height:1131px;border:0;transform-origin:0 0;display:block;background:#fff}
+.cv-mtabs{display:none}
+@media(max-width:820px){
+  .cv-two{grid-template-columns:1fr}.cv-mtabs{display:inline-flex;margin-bottom:10px}
+  .cv-two.showP .cv-left{display:none}.cv-two:not(.showP) .cv-right{display:none}
+  .cv-h{display:none}.cv-paperwrap{position:static;padding:6px}.cv-step{margin-left:0}
+  .cv-ex{grid-template-columns:1fr 1fr 52px 84px 34px}
+}
 .rst-btn{font-size:.69em;color:var(--t3);background:none;border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}
 .pill{display:inline-block;background:var(--p);color:#fff;padding:1px 7px;border-radius:10px;font-size:.65em;margin-left:4px}
 
@@ -858,26 +906,31 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
       <button class="mfb" id="invModeA" onclick="setInvMode('agency')">🏨 民泊代行の請求書</button>
     </div>
     <div id="invClean">
-      <div class="sec">
-        <h2>🧹 清掃代行の請求書</h2>
-        <div class="inv-row"><span class="inv-lbl">お客さん：</span><select class="inv-inp" id="cinvClient" style="flex:none;width:260px" onchange="cinvExtras=[];renderCinv()"></select></div>
-        <div class="inv-row"><span class="inv-lbl">対象月：</span><select class="inv-inp" id="cinvMonth" style="flex:none;width:155px" onchange="cinvMonthChanged(false)"></select><span style="font-size:.75em;color:var(--t3)">月末締め</span></div>
-        <div class="inv-row"><span class="inv-lbl">請求日：</span><input class="inv-inp" id="cinvIssue" type="date" style="flex:none;width:170px"></div>
-        <div class="inv-row"><span class="inv-lbl">支払期限：</span><input class="inv-inp" id="cinvDue" type="date" style="flex:none;width:170px"><span style="font-size:.75em;color:var(--t3)">翌月25日が自動で入ります</span></div>
+      <div id="cvList">
+        <div class="sec cv-bar">
+          <div class="cv-frow">
+            <div class="cv-f"><label>月の基準</label><span class="cv-seg"><button id="cvBsC" class="on" onclick="cvSet('basis','c')">清掃した月</button><button id="cvBsI" onclick="cvSet('basis','i')">請求した月</button></span></div>
+            <div class="cv-f"><label>期間</label><button class="cv-nav" onclick="cvMove(-1)">◀</button><select id="cvFrom" class="cv-in" onchange="cvRange(this.value,null)"></select>〜<select id="cvTo" class="cv-in" onchange="cvRange(null,this.value)"></select><button class="cv-nav" onclick="cvMove(1)">▶</button>
+              <button class="cv-btn sm" onclick="cvQuick(6)">直近6か月</button><button class="cv-btn sm" onclick="cvQuick(0)">全期間</button></div>
+          </div>
+          <div class="cv-frow">
+            <div class="cv-f"><label>お客さん</label><select id="cvFC" class="cv-in" onchange="cvRenderList()"></select></div>
+            <div class="cv-f"><label>物件</label><select id="cvFP" class="cv-in" onchange="cvRenderList()"></select></div>
+            <div class="cv-f"><label>清掃日</label><input type="date" id="cvD1" class="cv-in" onchange="cvRenderList()">〜<input type="date" id="cvD2" class="cv-in" onchange="cvRenderList()"></div>
+            <div class="cv-f"><label>状態</label><span id="cvStChips"></span></div>
+            <div class="cv-f" style="flex:1;min-width:180px"><label>言葉</label><input id="cvQ" class="cv-in" placeholder="🔎 担当・コメントなど" style="flex:1;min-width:120px" oninput="cvRenderList()"></div>
+            <button class="cv-btn sm" id="cvResetBtn" onclick="cvReset()">✕ 条件を消す</button>
+          </div>
+        </div>
+        <div id="cvWarn"></div>
+        <div class="sec">
+          <div class="cv-res"><h2 id="cvTitle"></h2><div id="cvSum" class="cv-sumline"></div></div>
+          <div id="cvCond" class="cv-hint" style="margin:0 0 10px"></div>
+          <div class="cv-seg" style="margin-bottom:10px"><button id="cvLvA" class="on" onclick="cvSet('lv',0)">📄 請求書ごと</button><button id="cvLvB" onclick="cvSet('lv',1)">🧹 清掃した日ごと</button></div>
+          <div id="cvBody"></div>
+        </div>
       </div>
-      <div class="sec">
-        <h2>明細（清掃日ごと）</h2>
-        <div id="cinvBody"></div>
-      </div>
-      <div class="sec">
-        <h2>備考</h2>
-        <textarea class="inv-inp" id="cinvNote" rows="2" style="resize:vertical">振込手数料はご負担いただきますようお願い致します。</textarea>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button class="inv-print" onclick="printCinv()" style="background:#90A4AE">🖨️ 下書き印刷（PDF保存もここから）</button>
-        <button class="inv-print" onclick="issueCinv()" style="background:#00897b">✅ 発行する（履歴に保存）</button>
-        <button class="inv-print" onclick="showInvHistory()" style="background:#5C6BC0">📚 発行履歴</button>
-      </div>
+      <div id="cvEdit" style="display:none"></div>
     </div>
     <div id="invAgency" style="display:none">
     <div class="sec">
@@ -2211,8 +2264,14 @@ function cleanClientSectionHTML(){
   </div>`;
 }
 
-// ── 請求書タブ：清掃代行モード ──
-let invMode='clean',cinvExtras=[];
+// ── 請求書タブ：清掃代行（2026-12-04 作り直し：条件 → 一覧 → 明細＋プレビュー） ──
+// 保存先＝Firebase clean_inv/{月_お客さんID}（1件ずつset）。st: 0未作成 1確認済み 2送付済み 3入金済み
+// 確認済みにした時点の明細・宛名・発行元を lines/client/cfg に固定する（後で単価やCSVが変わっても請求書は変わらない）
+let invMode='clean',cinvExtras=[];   // cinvExtras は旧版の名残（未使用）
+const CLEAN_INV_KEY='mp_cleaninv6';
+const CV_ST=['未作成','確認済み','送付済み','入金済み'];
+const CV_NOTE='振込手数料はご負担いただきますようお願い致します。';
+const cv={lv:0,basis:'c',from:'',to:'',st:new Set(),open:null};
 function setInvMode(m){
   invMode=m;
   document.getElementById('invAgency').style.display=m==='agency'?'':'none';
@@ -2221,95 +2280,245 @@ function setInvMode(m){
   document.getElementById('invModeC').classList.toggle('on',m==='clean');
   if(m==='clean')initCinv();
 }
-function initCinv(){
-  const cls=cleanClients();
-  const cs=document.getElementById('cinvClient');const keepC=cs.value;
-  cs.innerHTML=cls.map(c=>`<option value="${c.id}">${escH(c.name)}${c.prop?'（'+escH(c.prop)+'）':''}</option>`).join('');
-  if(keepC&&cls.some(c=>c.id===keepC))cs.value=keepC;
-  const months=new Set(cleanTasks().map(t=>t.d.slice(0,7)));
-  const now=new Date();months.add(localMonthStr());months.add(localMonthStr(new Date(now.getFullYear(),now.getMonth()-1,1)));
-  const ms=document.getElementById('cinvMonth');const keepM=ms.value;
-  const list=[...months].sort().reverse();
-  ms.innerHTML=list.map(m=>`<option value="${m}">${m}</option>`).join('');
-  // 既定＝先月（月初に前月分を作る運用）
-  ms.value=keepM&&list.includes(keepM)?keepM:localMonthStr(new Date(now.getFullYear(),now.getMonth()-1,1));
-  if(!document.getElementById('cinvIssue').value)document.getElementById('cinvIssue').value=localDateStr();
-  cinvMonthChanged(true);
+const cvJm=m=>`${m.slice(0,4)}年${parseInt(m.slice(5,7))}月`;
+const cvMd=d=>d?parseInt(d.slice(5,7))+'/'+parseInt(d.slice(8,10)):'';
+const cvJd=d=>{if(!d)return'';const p=d.split('-');return `${p[0]}年${parseInt(p[1])}月${parseInt(p[2])}日`;};
+const cvYen=n=>'¥'+Math.round(n||0).toLocaleString('ja-JP');
+function cvNextM(m){return localMonthStr(new Date(parseInt(m.slice(0,4)),parseInt(m.slice(5,7)),1));}
+function cvRecs(){return S.get(CLEAN_INV_KEY)||{};}
+function cvId(month,cid){return month+'_'+cid;}
+function cvSave(month,cid,patch){
+  const all=cvRecs(),id=cvId(month,cid);
+  const rec={...(all[id]||{}),...patch,upd:new Date().toISOString(),by:(currentUser&&currentUser.name)||''};
+  Object.keys(rec).forEach(k=>{if(rec[k]===null||rec[k]===undefined)delete rec[k];});
+  all[id]=rec;_origSset(CLEAN_INV_KEY,all);
+  if(fbReady&&fbDB){try{fbDB.ref('clean_inv/'+id).set(rec);}catch(e){console.warn(e);}}
+  return rec;
 }
-function cinvMonthChanged(keepDue){
-  const m=document.getElementById('cinvMonth').value;
-  const due=document.getElementById('cinvDue');
-  if(m&&(!keepDue||!due.value)){   // 月末締め・翌月25日払い
-    const y=parseInt(m.slice(0,4)),mo=parseInt(m.slice(5,7));
-    due.value=localDateStr(new Date(y,mo,25));
+// 1件の請求書（月×お客さん）を組み立てる
+function cvInv(month,cl,tm){
+  const r=cvRecs()[cvId(month,cl.id)]||{};const st=parseInt(r.st)||0;
+  const unit=parseInt(cl.unit)||0,off=r.off||{};
+  const mine=tm.filter(t=>t.client===cl.id);
+  let lines;
+  if(st>=1&&Array.isArray(r.lines))lines=r.lines;
+  else{
+    lines=mine.filter(t=>!off[t.key]).map(t=>({d:t.d,desc:'清掃料金（リネン費込み）',qty:1,unit}));
+    (r.ex||[]).forEach(e=>{if(e&&(e.desc||parseInt(e.unit)))lines.push({d:e.d||'',desc:e.desc||'',qty:parseFloat(e.qty)||0,unit:parseInt(e.unit)||0,x:1});});
+    lines.sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999'));
   }
-  cinvExtras=[];
-  renderCinv();
+  const sub=lines.reduce((a,l)=>a+Math.round(l.qty*l.unit),0),tax=Math.round(sub*0.1);
+  const fz=st>=1&&r.client;
+  return{id:cvId(month,cl.id),month,cl,r,st,mine,off,lines,n:lines.filter(l=>!l.x).length,sub,tax,tot:sub+tax,
+    name:fz?r.client.name:cl.name,prop:fz?(r.client.prop||''):(cl.prop||''),
+    issue:r.issue||localDateStr(),due:r.due||localDateStr(new Date(parseInt(month.slice(0,4)),parseInt(month.slice(5,7)),25)),
+    note:r.note!==undefined?r.note:CV_NOTE,issM:(r.issue||cvNextM(month)+'-01').slice(0,7)};
 }
-function cinvData(){
-  const cid=document.getElementById('cinvClient').value;
-  const month=document.getElementById('cinvMonth').value;
-  const cl=cleanClients().find(c=>c.id===cid)||null;
-  const tasks=month?cleanTasks(month):[];
-  const mine=tasks.filter(t=>t.client===cid);
-  const unit=cl?(parseInt(cl.unit)||0):0;
-  const lines=mine.map(t=>({d:t.d,desc:'清掃料金（リネン費込み）',qty:1,unit}));
-  cinvExtras.forEach(e=>{if(e.desc||e.unit)lines.push({d:e.d||'',desc:e.desc||'',qty:parseFloat(e.qty)||0,unit:parseInt(e.unit)||0});});
-  lines.sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999'));
-  const sub=lines.reduce((s2,l)=>s2+Math.round(l.qty*l.unit),0);
-  const tax=Math.round(sub*0.1);
-  return{cid,month,cl,tasks,mine,lines,sub,tax,tot:sub+tax};
+function cvAll(){
+  const cls=cleanClients(),tasks=cleanTasks(),recs=cvRecs(),cur=localMonthStr();
+  const byM={};tasks.forEach(t=>{const m=t.d.slice(0,7);(byM[m]=byM[m]||[]).push(t);});
+  // 外したお客さんでも、確認済み以降の請求書は残す
+  Object.keys(recs).forEach(id=>{const cid=id.slice(8),r=recs[id];if(r&&r.client&&(parseInt(r.st)||0)>=1&&!cls.some(c=>c.id===cid))cls.push({id:cid,name:r.client.name,prop:r.client.prop||'',unit:0,gone:1});});
+  let first=cur,last=cur;
+  Object.keys(byM).forEach(m=>{if(m<first)first=m;if(m>last)last=m;});
+  cls.forEach(c=>{if(c.start&&/^\d{4}-\d{2}$/.test(c.start)&&c.start<first)first=c.start;});
+  Object.keys(recs).forEach(id=>{const m=id.slice(0,7);if(/^\d{4}-\d{2}$/.test(m)&&m<first)first=m;});
+  const months=[];for(let m=first,g=0;m<=last&&g<240;m=cvNextM(m),g++)months.push(m);
+  const invs=[];
+  months.forEach(m=>{const tm=byM[m]||[];cls.forEach(c=>{
+    const has=tm.some(t=>t.client===c.id)||recs[cvId(m,c.id)];
+    if(has||(!c.gone&&m<=cur&&(c.start?c.start<=m:m===cur)))invs.push(cvInv(m,c,tm));});});
+  return{months,invs,tasks,cls:cls.filter(c=>!c.gone)};
 }
+function cvStLabel(i){return (i.st===0&&!i.lines.length)?'清掃なし':CV_ST[i.st]+(i.st===3&&i.r.paid?' '+cvMd(i.r.paid):'');}
+function initCinv(){renderCinv();}
+// 外から呼ばれる入口（タブ切替・Firebase受信・振り分け変更）。文字を打っている最中は描き直さない
 function renderCinv(){
-  const pane=document.getElementById('invClean');
-  if(!pane||invMode!=='clean')return;
-  const body=document.getElementById('cinvBody');
-  const cls=cleanClients();
-  if(!cls.length){
-    body.innerHTML='<div class="nd">清掃代行のお客さんがまだ登録されていません。🏠部屋管理タブの「🧹 清掃代行のお客さん」で登録してください。</div>';
+  const pane=document.getElementById('invClean');if(!pane||invMode!=='clean')return;
+  const a=document.activeElement;
+  if(a&&pane.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox')))return;
+  if(cv.open)cvRenderEdit();else cvRenderList();
+}
+// ── 一覧 ──
+function cvSet(k,v){
+  cv[k]=v;
+  if(k==='basis'){cv.from=cv.to='';document.getElementById('cvBsC').classList.toggle('on',v==='c');document.getElementById('cvBsI').classList.toggle('on',v==='i');}
+  if(k==='lv'){document.getElementById('cvLvA').classList.toggle('on',v===0);document.getElementById('cvLvB').classList.toggle('on',v===1);}
+  cvRenderList();
+}
+function cvRange(f,t){if(f)cv.from=f;if(t)cv.to=t;if(cv.from>cv.to){const x=cv.from;cv.from=cv.to;cv.to=x;}cvRenderList();}
+function cvMove(d){const o=cv._opts||[];let i=o.indexOf(cv.to)+d;i=Math.max(0,Math.min(o.length-1,i));cv.from=cv.to=o[i];cvRenderList();}
+function cvQuick(n){const o=cv._opts||[];if(!o.length)return;cv.to=o[o.length-1];cv.from=n?o[Math.max(0,o.length-n)]:o[0];cvRenderList();}
+function cvTogSt(s){cv.st.has(s)?cv.st.delete(s):cv.st.add(s);cvRenderList();}
+function cvReset(){['cvQ','cvD1','cvD2','cvFC','cvFP'].forEach(i=>document.getElementById(i).value='');cv.st.clear();cv.from=cv.to='';cvRenderList();}
+function cvF(){const g=i=>document.getElementById(i).value;return{q:g('cvQ').trim(),c:g('cvFC'),p:g('cvFP'),d1:g('cvD1'),d2:g('cvD2')};}
+function cvRangeLabel(){const a=cv.from,b=cv.to;return (cv.basis==='i'?'請求 ':'')+(a===b?cvJm(b):`${cvJm(a)}〜${a.slice(0,4)===b.slice(0,4)?parseInt(b.slice(5,7))+'月':cvJm(b)}`)+(cv.basis==='c'?'分':'');}
+function cvRenderList(){
+  document.getElementById('cvList').style.display='';document.getElementById('cvEdit').style.display='none';
+  const A=cvAll(),F=cvF(),cur=localMonthStr();
+  const key=i=>cv.basis==='c'?i.month:i.issM;
+  const opts=cv.basis==='c'?A.months.slice():[...new Set(A.invs.map(i=>i.issM).concat([cur]))].sort();
+  cv._opts=opts;
+  // 初期値＝清掃した月なら先月（月初に前月分を作る）／請求した月なら今月
+  const now=new Date(),prevM=localMonthStr(new Date(now.getFullYear(),now.getMonth()-1,1));
+  const defM=cv.basis==='c'?(opts.includes(prevM)?prevM:opts[opts.length-1]):(opts.includes(cur)?cur:opts[opts.length-1]);
+  if(!opts.includes(cv.to)||!opts.includes(cv.from))cv.from=cv.to=defM;
+  const multi=cv.from!==cv.to;
+  const mo=sel=>opts.map(m=>`<option value="${m}"${m===sel?' selected':''}>${m.replace('-','/')}</option>`).join('');
+  document.getElementById('cvFrom').innerHTML=mo(cv.from);document.getElementById('cvTo').innerHTML=mo(cv.to);
+  const fC=document.getElementById('cvFC'),fP=document.getElementById('cvFP');
+  fC.innerHTML='<option value="">すべて</option>'+A.cls.map(c=>`<option value="${c.id}"${c.id===F.c?' selected':''}>${escH(c.name)}</option>`).join('');
+  fP.innerHTML='<option value="">すべて</option>'+[...new Set(A.cls.map(c=>c.prop).filter(Boolean))].map(p=>`<option value="${escH(p)}"${p===F.p?' selected':''}>${escH(p)}</option>`).join('');
+  document.getElementById('cvStChips').innerHTML=CV_ST.map((s,i)=>`<button class="cv-chipb${cv.st.has(i)?' on cv-c'+i:''}" onclick="cvTogSt(${i})">${s}</button>`).join('');
+  if(!A.cls.length){
+    document.getElementById('cvWarn').innerHTML='';document.getElementById('cvTitle').textContent='';document.getElementById('cvSum').innerHTML='';document.getElementById('cvCond').textContent='';
+    document.getElementById('cvBody').innerHTML='<div class="nd">清掃代行のお客さんがまだ登録されていません。🏠部屋管理タブの「🧹 清掃代行のお客さん」で登録してください。</div>';return;
+  }
+  const inD=d=>(!F.d1||d>=F.d1)&&(!F.d2||d<=F.d2);
+  let list=A.invs.filter(i=>key(i)>=cv.from&&key(i)<=cv.to
+    &&(!F.c||i.cl.id===F.c)&&(!F.p||i.prop===F.p)&&(!cv.st.size||cv.st.has(i.st))
+    &&(!(F.d1||F.d2)||i.mine.some(t=>inD(t.d)))
+    &&(!F.q||(i.name+i.prop+i.mine.map(t=>t.c+t.cm).join('')).includes(F.q)));
+  list.sort((a,b)=>b.month.localeCompare(a.month)||a.name.localeCompare(b.name));
+  const tot=list.reduce((a,i)=>a+i.tot,0),paid=list.filter(i=>i.st===3).reduce((a,i)=>a+i.tot,0);
+  const cnt=s=>list.filter(i=>i.st===s&&i.sub>0).length;
+  document.getElementById('cvTitle').textContent=cvRangeLabel();
+  document.getElementById('cvSum').innerHTML=`<span>請求書 <b>${list.length}件</b></span><span>合計（税込） <b>${cvYen(tot)}</b></span><span>入金済み <b>${cvYen(paid)}</b></span>
+    <span>まだ送っていない <b style="color:${cnt(0)+cnt(1)?'var(--orange)':'var(--green)'}">${cnt(0)+cnt(1)}件</b></span><span>入金待ち <b>${cnt(2)}件</b></span>`;
+  const conds=[F.c&&'お客さん：'+((A.cls.find(c=>c.id===F.c)||{}).name||''),F.p&&'物件：'+F.p,(F.d1||F.d2)&&`清掃日：${F.d1||''}〜${F.d2||''}`,cv.st.size&&'状態：'+[...cv.st].sort().map(i=>CV_ST[i]).join('・'),F.q&&'言葉：'+F.q].filter(Boolean);
+  document.getElementById('cvCond').textContent=conds.length?'条件 ▶ '+conds.join(' ／ '):'';
+  document.getElementById('cvResetBtn').style.display=(conds.length||multi||cv.to!==defM)?'':'none';
+  // 清掃月が期間に入る「未振り分け」
+  const inRange=t=>{const m=cv.basis==='c'?t.d.slice(0,7):cvNextM(t.d.slice(0,7));return m>=cv.from&&m<=cv.to;};
+  const un=A.tasks.filter(t=>!t.client&&inRange(t));
+  const asg=t=>`<select data-edit onclick="event.stopPropagation()" onchange="setCleanAssign('${t.key}',this.value)" class="cv-in"${t.client?'':' style="background:#fff3e0;border-color:#fb8c00"'}>
+      <option value=""${t.client===''?' selected':''}>お客さんを選ぶ</option>${A.cls.map(c=>`<option value="${c.id}"${t.client===c.id?' selected':''}>${escH(c.name)}</option>`).join('')}
+      <option value="none"${t.client==='none'?' selected':''}>請求しない</option></select>`;
+  document.getElementById('cvWarn').innerHTML=un.length?`<div class="cv-warn">🔧 <b>どのお客さんの清掃か決まっていない日が ${un.length}件 あります。</b>決めると請求書に入ります。
+    ${un.map(t=>`<div class="cv-wrow"><b>${cvMd(t.d)}</b><span>${escH(t.c)}</span><span style="color:var(--t2)">${escH(t.cm)||'（コメントなし）'}</span>${asg(t)}</div>`).join('')}</div>`:'';
+  const body=document.getElementById('cvBody');
+  if(cv.lv===1){
+    // 清掃した日ごと
+    let rows=[];
+    list.forEach(i=>i.mine.forEach(t=>{if(inD(t.d))rows.push({t,i,on:!i.off[t.key]});}));
+    if(!F.c&&!F.p&&!cv.st.size)A.tasks.forEach(t=>{if((!t.client||t.client==='none')&&inRange(t)&&inD(t.d)&&(!F.q||(t.c+t.cm).includes(F.q)))rows.push({t,i:null});});
+    rows.sort((a,b)=>a.t.d.localeCompare(b.t.d));
+    const bill=rows.filter(r=>r.i&&r.on),bsub=bill.reduce((a,r)=>a+(parseInt(r.i.cl.unit)||0),0);
+    let prev='';
+    body.innerHTML=`<div class="cv-scroll"><table class="cv-list"><thead><tr><th>清掃日</th><th>担当</th><th class="cv-h">AirHostのコメント</th><th>お客さん</th><th class="ra">単価（税抜）</th><th>請求書</th></tr></thead><tbody>
+      ${rows.length?rows.map(r=>{const m=r.t.d.slice(0,7);const head=(multi&&m!==prev)?`<tr><td colspan="6" class="cv-mhead">${cvJm(m)}の清掃</td></tr>`:'';prev=m;const t=r.t;
+        if(r.i)return head+`<tr class="cv-r" onclick="cvOpen('${r.i.month}','${r.i.cl.id}')"${r.on?'':' style="opacity:.5"'}><td><b>${cvMd(t.d)}</b></td><td>${escH(t.c)}</td><td class="cv-h cv-sub">${escH(t.cm)}</td>
+          <td>${r.i.st===0?asg(t):`<span class="cv-nm">${escH(r.i.name)} 様</span>`}<div class="cv-sub">${escH(r.i.prop)}${t.how==='auto'?'・自動':''}</div></td>
+          <td class="ra">${r.on?cvYen(r.i.cl.unit):'請求しない'}</td><td><span class="cv-chip cv-c${r.i.st}">${cvStLabel(r.i)}</span></td></tr>`;
+        return head+`<tr style="background:${t.client?'#fafafa':'#fff8ee'}"><td><b>${cvMd(t.d)}</b></td><td>${escH(t.c)}</td><td class="cv-h cv-sub">${escH(t.cm)}</td><td>${asg(t)}</td><td class="ra">—</td><td class="cv-sub">${t.client?'請求しない':'🔧 未振り分け'}</td></tr>`;}).join('')
+        :'<tr><td colspan="6" class="cv-none">条件に合う清掃はありません（AirHostの清掃CSVを取り込むと出ます）。</td></tr>'}
+      </tbody><tfoot><tr><td colspan="4" style="font-weight:700;padding:10px 8px">清掃 ${rows.length}回（うち請求する ${bill.length}回）</td><td class="ra" style="font-weight:700">${cvYen(bsub)}</td><td class="cv-sub">税抜・追加分は別</td></tr></tfoot></table></div>`;
     return;
   }
-  const D=cinvData();
-  const opt=t=>`<select data-edit onchange="setCleanAssign('${t.key}',this.value)" style="border:1px solid var(--b);border-radius:6px;padding:3px 6px;font-size:.95em;${t.client?'':'background:#fff3e0;border-color:#fb8c00'}">
-      <option value=""${t.client===''?' selected':''}>未振り分け</option>
-      ${cls.map(c=>`<option value="${c.id}"${t.client===c.id?' selected':''}>${escH(c.name)}</option>`).join('')}
-      <option value="none"${t.client==='none'?' selected':''}>請求しない</option></select>`;
-  const dj=d=>{const p=d.split('-');return parseInt(p[1])+'/'+parseInt(p[2]);};
-  const rows=D.tasks.length?D.tasks.map(t=>`<tr style="${t.client===D.cid?'':'opacity:.6'}">
-      <td>${dj(t.d)}</td><td>${escH(t.c)}</td><td>${escH(t.cm)||'<span style="color:var(--t3)">—</span>'}</td>
-      <td>${opt(t)} ${t.how==='auto'?'<span style="font-size:.85em;color:var(--t3)">自動</span>':''}</td>
-      <td class="ra">${t.client===D.cid?fmtF(D.cl?D.cl.unit:0):'—'}</td></tr>`).join('')
-    :'<tr><td colspan="5" style="text-align:center;color:#999;padding:16px">この月の清掃代行タスクはありません（AirHostの清掃CSVを取り込むと出ます）</td></tr>';
-  const un=D.tasks.filter(t=>!t.client).length;
-  const exRows=cinvExtras.map((e,i)=>`<tr>
-      <td><input type="date" value="${escH(e.d)}" onchange="cinvExtras[${i}].d=this.value;renderCinvTotal()" style="border:1px solid var(--b);border-radius:6px;padding:3px 6px;font-size:.95em"></td>
-      <td><input value="${escH(e.desc)}" placeholder="例：当日キャンセル料／緊急対応" onchange="cinvExtras[${i}].desc=this.value;renderCinvTotal()" class="inv-inp"></td>
-      <td class="ra"><input type="number" value="${e.qty}" onchange="cinvExtras[${i}].qty=this.value;renderCinvTotal()" style="width:56px;text-align:right;border:1px solid var(--b);border-radius:6px;padding:3px 6px"></td>
-      <td class="ra"><input type="number" value="${e.unit}" onchange="cinvExtras[${i}].unit=this.value;renderCinvTotal()" style="width:90px;text-align:right;border:1px solid var(--b);border-radius:6px;padding:3px 6px"></td>
-      <td style="text-align:center"><button onclick="cinvExtras.splice(${i},1);renderCinv()" style="border:none;background:none;color:var(--red);cursor:pointer">✕</button></td></tr>`).join('');
-  body.innerHTML=`
-    ${un?`<div style="background:#fff3e0;border:1.5px solid #fb8c00;border-radius:8px;padding:8px 12px;font-size:.82em;color:#e65100;margin-bottom:10px">🔧 未振り分けの清掃が ${un}件あります。下の表でお客さんを選ぶか「請求しない」にしてください。</div>`:''}
-    <table class="inv-tbl"><thead><tr><th style="width:60px">清掃日</th><th style="width:110px">担当</th><th>AirHostのコメント</th><th style="width:190px">お客さん</th><th class="ra" style="width:90px">単価(税抜)</th></tr></thead><tbody>${rows}</tbody></table>
-    <div style="font-size:.78em;color:var(--t2);font-weight:600;margin:12px 0 4px">単価のほかに足すもの（当日キャンセル・緊急対応・オプションなど。AirHostには残らないので手で入れる）</div>
-    ${cinvExtras.length?`<table class="inv-tbl"><thead><tr><th style="width:140px">日付</th><th>内容</th><th class="ra" style="width:70px">数量</th><th class="ra" style="width:100px">単価(税抜)</th><th style="width:30px"></th></tr></thead><tbody>${exRows}</tbody></table>`:''}
-    <button class="inv-add" data-edit onclick="cinvExtras.push({d:'',desc:'',qty:1,unit:0});renderCinv()">＋ 行を追加</button>
-    <div class="inv-total" id="cinvTotal"></div>`;
-  renderCinvTotal();
+  body.innerHTML=`<div class="cv-scroll"><table class="cv-list"><thead><tr><th>お客さん</th><th class="cv-h">清掃日</th><th class="ra">回数</th><th class="ra">請求金額（税込）</th><th>状態</th><th></th></tr></thead><tbody>
+    ${list.length?list.map(i=>`<tr class="cv-r" onclick="cvOpen('${i.month}','${i.cl.id}')"><td>${multi?`<span class="cv-chip cv-c0" style="margin-right:6px">${cvJm(i.month)}分</span>`:''}<span class="cv-nm">${escH(i.name)} 様</span>
+        <div class="cv-sub">${escH(i.prop)}${i.cl.unit?'・'+cvYen(i.cl.unit)+'／回':''}${cv.basis==='i'?'・請求日 '+cvMd(i.issue):''}</div></td>
+      <td class="cv-h cv-sub">${i.lines.filter(l=>!l.x&&l.d).map(l=>cvMd(l.d)).join('・')||'—'}</td>
+      <td class="ra">${i.n}回</td><td class="ra"><b>${cvYen(i.tot)}</b></td>
+      <td><span class="cv-chip cv-c${i.st}">${cvStLabel(i)}</span></td><td class="ra"><button class="cv-btn sm">開く ›</button></td></tr>`).join('')
+      :'<tr><td colspan="6" class="cv-none">条件に合う請求書はありません。</td></tr>'}
+    </tbody></table></div>
+    <div class="cv-hint">行を押すと、明細と請求書の見た目が開きます。状態は「未作成 → 確認済み → 送付済み → 入金済み」の順に進みます。</div>`;
 }
-function renderCinvTotal(){
-  const el=document.getElementById('cinvTotal');if(!el)return;
-  const D=cinvData();
-  el.innerHTML=`<div class="inv-trow"><span>${D.mine.length}回${D.lines.length>D.mine.length?' ＋ 追加'+(D.lines.length-D.mine.length)+'行':''}　小計（税抜）</span><span>${fmtF(D.sub)}</span></div>
-    <div class="inv-trow"><span>消費税（10%）</span><span>${fmtF(D.tax)}</span></div>
-    <div class="inv-trow big"><span>請求金額</span><span>${fmtF(D.tot)}</span></div>`;
+// ── 明細＋プレビュー ──
+function cvCur(){
+  if(!cv.open)return null;
+  const A=cvAll();return A.invs.find(i=>i.month===cv.open.month&&i.cl.id===cv.open.cid)||null;
 }
+function cvOpen(month,cid){cv.open={month,cid};cvRenderEdit();window.scrollTo(0,0);}
+function cvBack(){cv.open=null;cvRenderList();}
+function cvMtab(n){document.getElementById('cvTwo').classList.toggle('showP',n===1);document.getElementById('cvMtA').classList.toggle('on',n===0);document.getElementById('cvMtB').classList.toggle('on',n===1);if(n===1)cvFitPrev();}
+function cvZ(i){return{month:i.month,issuedDate:i.issue,due:i.due,note:i.note,client:{name:i.name,prop:i.prop},lines:i.lines,
+  cfg:(i.st>=1&&i.r.cfg)?i.r.cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank}};}
+function cvFitPrev(){
+  const w=document.getElementById('cvPrevWrap'),f=document.getElementById('cvPrev');if(!w||!f)return;
+  const W=w.clientWidth;if(!W)return;const s=Math.min(1,W/800);
+  f.style.transform='scale('+s+')';w.style.height=Math.round(1131*s)+'px';
+}
+function cvRefreshPrev(){
+  const i=cvCur();if(!i)return;
+  const f=document.getElementById('cvPrev');if(f)f.srcdoc=buildCinvHTML(cvZ(i),true);
+  const t=document.getElementById('cvTot');if(t)t.innerHTML=`${i.n}回${i.lines.length>i.n?' ＋ 追加'+(i.lines.length-i.n)+'行':''}　小計 ${cvYen(i.sub)}　消費税 ${cvYen(i.tax)}　<b>請求金額 ${cvYen(i.tot)}</b>`;
+  cvFitPrev();
+}
+function cvTog(key,on){const i=cvCur();if(!i||i.st>0)return;const off={...i.off};if(on)delete off[key];else off[key]=1;cvSave(i.month,i.cl.id,{off:Object.keys(off).length?off:null});cvRenderEdit();}
+function cvExAdd(){const i=cvCur();if(!i||i.st>0)return;const ex=(i.r.ex||[]).slice();ex.push({d:'',desc:'',qty:1,unit:0});cvSave(i.month,i.cl.id,{ex});cvRenderEdit();}
+function cvExSet(n,f,v){const i=cvCur();if(!i||i.st>0)return;const ex=(i.r.ex||[]).map(e=>({...e}));if(!ex[n])return;ex[n][f]=v;cvSave(i.month,i.cl.id,{ex});cvRefreshPrev();}
+function cvExDel(n){const i=cvCur();if(!i||i.st>0)return;const ex=(i.r.ex||[]).slice();ex.splice(n,1);cvSave(i.month,i.cl.id,{ex:ex.length?ex:null});cvRenderEdit();}
+function cvFld(f,v){const i=cvCur();if(!i)return;cvSave(i.month,i.cl.id,{[f]:v});cvRefreshPrev();}
+function cvPrint(){const i=cvCur();if(!i)return;if(!i.lines.length){alert('この月に請求する清掃がありません');return;}openInvWindow(buildCinvHTML(cvZ(i)));}
+function cvStep(to){
+  const i=cvCur();if(!i)return;const g=id=>(document.getElementById(id)||{}).value||'';
+  if(to===1&&i.st===0){
+    if(!i.lines.length){alert('この月に請求する清掃がありません');return;}
+    const un=cleanTasks(i.month).filter(t=>!t.client).length;
+    if(un&&!confirm(`この月には、お客さんが決まっていない清掃が${un}件あります。\nこのまま進めると、その分は請求書に入りません。よろしいですか？`))return;
+    if(!confirm(`${i.name} 様　${cvJm(i.month)}分\n${i.n}回・請求金額 ${cvYen(i.tot)}\n\nこの内容で確認済みにします。よろしいですか？`))return;
+    cvSave(i.month,i.cl.id,{st:1,lines:JSON.parse(JSON.stringify(i.lines)),client:{name:i.cl.name,prop:i.cl.prop||''},
+      cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank},issue:i.issue,due:i.due,note:i.note,total:i.tot});
+  }else if(to===0&&i.st===1){
+    if(!confirm('確認済みを取り消して、直せる状態に戻します。よろしいですか？'))return;
+    cvSave(i.month,i.cl.id,{st:0,lines:null,client:null,cfg:null,total:null});
+  }else if(to===2&&i.st===1){cvSave(i.month,i.cl.id,{st:2,sent:g('cvSent')||localDateStr()});}
+  else if(to===1&&i.st===2){if(!confirm('送付済みを取り消します。よろしいですか？'))return;cvSave(i.month,i.cl.id,{st:1,sent:null});}
+  else if(to===3&&i.st===2){cvSave(i.month,i.cl.id,{st:3,paid:g('cvPaid')||localDateStr()});}
+  else if(to===2&&i.st===3){if(!confirm('入金済みを取り消します。よろしいですか？'))return;cvSave(i.month,i.cl.id,{st:2,paid:null});}
+  else return;
+  try{buzz(50);}catch(e){}
+  cvRenderEdit();
+}
+function cvRenderEdit(){
+  const i=cvCur();if(!i){cv.open=null;cvRenderList();return;}
+  document.getElementById('cvList').style.display='none';
+  const el=document.getElementById('cvEdit');el.style.display='';
+  const lock=i.st>=1,dis=lock?' disabled':'';
+  const tasks=i.mine;
+  const linesHTML=lock
+    ?(i.lines.map(l=>`<div class="cv-ln"><span></span><b>${l.d?cvMd(l.d):'—'}</b><span class="cv-cm">${escH(l.desc)}${l.qty!==1?' ×'+l.qty:''}</span><span class="ra">${cvYen(l.qty*l.unit)}</span></div>`).join('')||'<div class="cv-hint">明細がありません。</div>')
+    :(tasks.length?tasks.map(t=>{const on=!i.off[t.key];return `<div class="cv-ln${on?'':' off'}"><input type="checkbox" data-edit${on?' checked':''} onchange="cvTog('${t.key}',this.checked)"><b>${cvMd(t.d)}</b><span class="cv-cm">${escH(t.c)}${t.cm?'・'+escH(t.cm):''}</span><span class="ra">${cvYen(i.cl.unit)}</span></div>`;}).join('')
+      :'<div class="cv-hint">この月の清掃はまだありません（AirHostの清掃CSVを取り込むと出ます）。</div>');
+  const ex=i.r.ex||[];
+  const exHTML=lock?'':`<h2 style="margin-top:16px">単価のほかに足すもの</h2>
+    ${ex.map((e,n)=>`<div class="cv-ex"><input type="date" class="cv-in" value="${escH(e.d||'')}" onchange="cvExSet(${n},'d',this.value)"><input class="cv-in" value="${escH(e.desc||'')}" placeholder="例：当日キャンセル料／緊急対応" onchange="cvExSet(${n},'desc',this.value)">
+      <input type="number" class="cv-in" value="${e.qty===undefined?1:e.qty}" title="数量" onchange="cvExSet(${n},'qty',this.value)"><input type="number" class="cv-in" value="${e.unit||''}" placeholder="税抜" onchange="cvExSet(${n},'unit',this.value)"><button class="cv-btn sm" data-edit onclick="cvExDel(${n})">✕</button></div>`).join('')}
+    <button class="inv-add" data-edit onclick="cvExAdd()">＋ 行を追加</button>
+    <div class="cv-hint">当日キャンセル・緊急対応・オプションなど（AirHostに残らないので手で入れます）。日付・内容・数量・単価（税抜）の順です。</div>`;
+  const pr=`<button class="cv-btn" onclick="cvPrint()">🖨 ${i.st===0?'下書き印刷':'印刷・PDF'}</button>`;
+  let acts='',hint='';
+  if(i.st===0){acts=`<button class="cv-btn pri" data-edit onclick="cvStep(1)"${i.lines.length?'':' disabled'}>✓ 内容を確認した</button>${pr}`;hint='右の請求書を見て、日付・回数・金額が合っていれば「内容を確認した」を押します。押すと明細が固定されます。';}
+  else if(i.st===1){acts=`<div class="cv-box" data-edit><label>渡した日</label><input type="date" id="cvSent" class="cv-in" value="${localDateStr()}"><button class="cv-btn pur" onclick="cvStep(2)">📮 紙・メール・LINEで渡した</button></div>
+      <button class="cv-btn" disabled title="送る仕組みはこれから作ります">💬 LINEで自動送信（準備中）</button>${pr}<button class="cv-btn" data-edit onclick="cvStep(0)">直す</button>`;hint='印刷やPDFで渡したら「渡した」を押します。ここを押すまで送付済みにはなりません。';}
+  else if(i.st===2){acts=`<div class="cv-box" data-edit><label>着金確認日</label><input type="date" id="cvPaid" class="cv-in" value="${localDateStr()}"><button class="cv-btn pri" onclick="cvStep(3)">💴 入金を確認した</button></div>${pr}<button class="cv-btn" data-edit onclick="cvStep(1)">送付を取り消す</button>`;hint=`${i.r.sent?cvJd(i.r.sent)+' に':''}送付済みです。支払期限は ${cvJd(i.due)}。`;}
+  else{acts=`<div class="cv-box paid"><label>着金確認日</label><input type="date" class="cv-in" data-edit value="${escH(i.r.paid||'')}" onchange="cvFld('paid',this.value);this.blur();cvRenderEdit()"><span class="cv-sub">日付は後から直せます</span></div>${pr}<button class="cv-btn" data-edit onclick="cvStep(2)">入金済みを取り消す</button>`;hint=i.r.paid?cvJd(i.r.paid)+' に着金を確認済みです。':'入金まで済んでいます。';}
+  el.innerHTML=`<div class="cv-top"><button class="cv-btn" onclick="cvBack()">← 一覧へ</button><h2>${escH(i.name)} 様　${cvJm(i.month)}分</h2>
+      <div class="cv-step">${CV_ST.map((s,n)=>`<i class="${n<i.st?'done':n===i.st?'now':''}">${n<i.st?'✓ ':''}${s}${n===3&&i.st===3&&i.r.paid?' '+cvMd(i.r.paid):''}</i>`).join('›')}</div></div>
+    <div class="cv-seg cv-mtabs"><button id="cvMtA" class="on" onclick="cvMtab(0)">✏️ 明細</button><button id="cvMtB" onclick="cvMtab(1)">📄 請求書を見る</button></div>
+    <div class="cv-two" id="cvTwo">
+      <div class="cv-left">
+        <div class="sec"><h2>${lock?'明細（確認したときの内容で固定）':'清掃した日（AirHostから自動）'}</h2>${linesHTML}
+          ${lock?'':'<div class="cv-hint">チェックを外した日は請求に入りません。お客さんの付け替えは一覧の「🧹 清掃した日ごと」でできます。</div>'}
+          ${exHTML}
+          <div class="cv-tot" id="cvTot"></div></div>
+        <div class="sec"><h2>日付と備考</h2>
+          <div class="cv-fld"><label>請求日</label><input type="date" class="cv-in" value="${escH(i.issue)}"${dis} onchange="cvFld('issue',this.value)"></div>
+          <div class="cv-fld"><label>支払期限</label><input type="date" class="cv-in" value="${escH(i.due)}"${dis} onchange="cvFld('due',this.value)"><span class="cv-sub">月末締め・翌月25日</span></div>
+          <div class="cv-fld" style="align-items:flex-start"><label>備考</label><textarea class="cv-in" rows="2" style="flex:1"${dis} onchange="cvFld('note',this.value)">${escH(i.note)}</textarea></div>
+          <div class="cv-hint">発行元の住所・振込先は「設定」の請求書設定から入ります。</div></div>
+        <div class="sec"><div class="cv-acts">${acts}</div><div class="cv-hint">${hint}</div></div>
+      </div>
+      <div class="cv-right"><div class="cv-paperwrap"><div id="cvPrevWrap"><iframe id="cvPrev" title="請求書の見た目"></iframe></div></div></div>
+    </div>`;
+  cvRefreshPrev();
+}
+window.addEventListener('resize',()=>{try{cvFitPrev();}catch(e){}});
 // 印刷用HTML（2026-12-04に手渡しした請求書と同じ並び）。snap＝発行履歴の再印刷
-function buildCinvHTML(snap){
-  const z=snap||(()=>{const D=cinvData();return{
-    month:D.month,issuedDate:document.getElementById('cinvIssue').value||localDateStr(),
-    due:document.getElementById('cinvDue').value||'',note:document.getElementById('cinvNote').value||'',
-    client:D.cl?{name:D.cl.name,prop:D.cl.prop||''}:{name:'',prop:''},lines:D.lines,
-    cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank}};})();
+function buildCinvHTML(snap,noPrint){
+  const z=snap;
   const jd=d=>{if(!d)return'';const p=d.split('-');return `${p[0]}年${parseInt(p[1])}月${parseInt(p[2])}日`;};
   const jm=m=>`${m.slice(0,4)}年${parseInt(m.slice(5,7))}月`;
   const yen=n=>Math.round(n).toLocaleString('ja-JP');
@@ -2346,31 +2555,7 @@ function buildCinvHTML(snap){
   <table class="t"><tr><td>小計（10％対象・税別）</td><td class="r" style="width:27.8%">${yen(sub)}円</td></tr><tr><td>消費税（10％）</td><td class="r">${yen(tax)}円</td></tr><tr><td>請求金額（税込）</td><td class="r">${yen(tot)}円</td></tr></table>
   <div class="blk"><b>【お振込先】</b>${escH(z.cfg.bank).replace(/\n/g,'<br>')}</div>
   <div class="blk"><b>【備考】</b>${escH(z.note).replace(/\n/g,'<br>')}</div>
-  <script>window.onload=()=>{window.print();}<\/script></body></html>`;
-}
-function cinvCheck(){
-  const D=cinvData();
-  if(!D.cl){alert('お客さんを選んでください');return null;}
-  if(!D.lines.length){alert('この月に請求する清掃がありません');return null;}
-  const un=D.tasks.filter(t=>!t.client).length;
-  if(un&&!confirm(`未振り分けの清掃が${un}件あります。\nこのまま進めると、その分は請求書に入りません。よろしいですか？`))return null;
-  return D;
-}
-function printCinv(){if(cinvCheck())openInvWindow(buildCinvHTML());}
-function issueCinv(){
-  const D=cinvCheck();if(!D)return;
-  if(!confirm(`${D.cl.name} 様　${D.month}分\n${D.mine.length}回・請求金額 ${fmtF(D.tot)}\n\nこの内容で発行します（発行履歴に保存されます）。よろしいですか？`))return;
-  const snap={kind:'clean',id:Date.now()+'-CLEAN',issuedAt:new Date().toISOString(),
-    issuedDate:document.getElementById('cinvIssue').value||localDateStr(),
-    month:D.month,invNum:'清掃代行',due:document.getElementById('cinvDue').value||'',
-    note:document.getElementById('cinvNote').value||'',
-    client:{id:D.cid,name:D.cl.name,prop:D.cl.prop||''},lines:JSON.parse(JSON.stringify(D.lines)),
-    cfg:{reg:cfg.reg,issuer:cfg.issuer,addr:cfg.addr,tel:cfg.tel,bank:cfg.bank},total:D.tot};
-  const hist=S.get(INV_HISTORY_KEY)||[];
-  hist.push(snap);
-  S.set(INV_HISTORY_KEY,hist);
-  if(fbReady)fbWrite('invHistory',hist);
-  openInvWindow(buildCinvHTML(snap));
+  ${noPrint?'':'<script>window.onload=()=>{window.print();}<\/script>'}</body></html>`;
 }
 
 function computeMS(){
@@ -6190,7 +6375,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.2;
+const APP_VERSION = 20261204.3;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6447,6 +6632,10 @@ function initFirebase(){
       try{renderOps();}catch(e){}
       try{if(document.getElementById('roomMgmtPane').classList.contains('on')&&!document.activeElement.id.startsWith('ccl_'))renderRoomMgmt();}catch(e){}
       try{if(invMode==='clean')initCinv();}catch(e){}
+    });
+    fbDB.ref('clean_inv').on('value', snap => {
+      _origSset(CLEAN_INV_KEY, snap.val()||{});
+      try{if(invMode==='clean')renderCinv();}catch(e){}
     });
     fbDB.ref('clean_assign').on('value', snap => {
       _origSset(CLEAN_AS_KEY, snap.val()||{});
