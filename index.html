@@ -2138,12 +2138,18 @@ function delCleanClient(id){
   renderRoomMgmt();try{renderOps();}catch(e){}
 }
 // 部屋管理タブ：清掃代行のお客さん
+function togCcl(id){
+  const b=document.getElementById('ccl_body_'+id),t=document.getElementById('ccl_tog_'+id);if(!b)return;
+  const open=b.style.display==='none';
+  b.style.display=open?'':'none';
+  if(t)t.textContent=id==='new'?(open?'✕ 追加をやめる':'＋ お客さんを追加'):(open?'▲ 閉じる':'✏️ 編集');
+  if(open&&id==='new'){const n=document.getElementById('ccl_name_new');if(n)n.focus();}
+}
 function cleanClientSectionHTML(){
   const cls=cleanClients();
   const inp='border:1px solid var(--b);border-radius:6px;padding:4px 8px;font-size:.82em';
   const lbl='font-size:.75em;color:var(--t2);font-weight:600;min-width:108px';
-  const form=(c,id)=>`<div style="border:1px solid #b2dfdb;border-radius:10px;padding:12px;margin-bottom:8px;background:${id==='new'?'#f7fdfc':'#fff'}">
-      ${id==='new'?'<div style="font-size:.8em;font-weight:700;color:#00796b;margin-bottom:8px">＋ お客さんを追加</div>':''}
+  const form=(c,id)=>`<div id="ccl_body_${id}" style="display:none;padding:12px;${id==='new'?'border:1px solid #b2dfdb;border-radius:10px;margin:8px 0;background:#f7fdfc':'border-top:1px dashed #b2dfdb'}">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">👤 宛名</span>
         <input id="ccl_name_${id}" value="${escH(c.name)}" placeholder="例：白畑" style="${inp};width:180px"><span style="font-size:.72em;color:var(--t3)">請求書には「◯◯　様」と出ます（会社なら「株式会社◯◯ 御中」まで入れる）</span></div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap"><span style="${lbl}">🏠 物件・部屋</span>
@@ -2175,7 +2181,18 @@ function cleanClientSectionHTML(){
     </div>
     <div id="bldg_cleansvc" style="padding:12px;display:none">
       <div style="font-size:.75em;color:var(--t3);margin-bottom:10px">よそのオーナーの部屋を清掃する「清掃代行」の請求先です。ここに登録すると、📄請求書タブで月ごとの請求書を作れます。運営タブの部屋数・稼働率には入りません。</div>
-      ${cls.map(c=>form(c,c.id)).join('')}
+      ${cls.map(c=>`<div style="border:1px solid #80cbc4;border-left:6px solid #00897b;border-radius:10px;margin-bottom:8px;background:#fff;overflow:hidden">
+        <div onclick="togCcl('${c.id}')" style="display:flex;align-items:center;gap:6px 12px;padding:10px 12px;cursor:pointer;flex-wrap:wrap;user-select:none">
+          <span style="font-weight:700;font-size:1.02em">👤 ${escH(c.name)}</span>
+          ${c.prop?`<span style="font-size:.8em;color:var(--t2)">🏠 ${escH(c.prop)}</span>`:''}
+          ${c.unit?`<span style="font-size:.8em;color:var(--t2)">💴 ${fmtF(c.unit)}／回（税込 ${fmtF(Math.round(c.unit*1.1))}）</span>`:''}
+          ${c.start?`<span style="font-size:.76em;color:var(--t3)">${escH(c.start)}〜</span>`:''}
+          <span id="ccl_tog_${c.id}" style="margin-left:auto;font-size:.78em;color:#00796b;font-weight:600;white-space:nowrap">✏️ 編集</span>
+        </div>
+        ${form(c,c.id)}
+      </div>`).join('')}
+      ${cls.length?'':'<div style="font-size:.8em;color:var(--t3);margin-bottom:8px">まだ登録がありません。</div>'}
+      <button id="ccl_tog_new" onclick="togCcl('new')" style="width:100%;border:2px dashed #80cbc4;background:none;color:#00796b;border-radius:10px;padding:10px;font-weight:700;font-size:.85em;cursor:pointer">＋ お客さんを追加</button>
       ${form({name:'',prop:'',unit:'',start:localMonthStr(),kw:'',tag:'',note:''},'new')}
     </div>
   </div>`;
@@ -2301,7 +2318,7 @@ function buildCinvHTML(snap){
   .due{font-weight:700;margin-bottom:18px}
   table.d{width:100%;border-collapse:collapse}table.d th,table.d td{border:1px solid #000;padding:6px 7px;height:30px}
   table.d th{background:#D9E2F3;text-align:center}.c{text-align:center}.r{text-align:right}
-  table.t{border-collapse:collapse;margin-left:auto;width:50.5%}table.t td{border:1px solid #000;padding:5px 7px}
+  table.t{border-collapse:collapse;margin-left:auto;width:54%}table.t td{border:1px solid #000;padding:5px 7px}
   table.t td:first-child{text-align:center;font-weight:700;background:#F2F2F2}table.t tr:last-child td:first-child{background:#D9E2F3}
   .blk{margin-top:22px;line-height:1.8}.blk b{display:block}
   @media print{body{padding:10px 14px}@page{size:A4;margin:14mm}}</style></head><body>
@@ -2312,8 +2329,8 @@ function buildCinvHTML(snap){
   <div>下記の通りご請求申し上げます。</div>
   <div class="amt"><div class="l">ご請求金額（税込）</div><div class="v">¥${yen(tot)}－</div></div>
   ${z.due?`<div class="due">お支払期限：${jd(z.due)}</div>`:''}
-  <table class="d"><thead><tr><th style="width:17%">実施日</th><th>内容</th><th style="width:18%">物件</th><th style="width:7%">数量</th><th style="width:13%">単価（税別）</th><th style="width:14%">金額（税別）</th></tr></thead><tbody>${rows}</tbody></table>
-  <table class="t"><tr><td>小計（10％対象・税別）</td><td class="r" style="width:27.7%">${yen(sub)}円</td></tr><tr><td>消費税（10％）</td><td class="r">${yen(tax)}円</td></tr><tr><td>請求金額（税込）</td><td class="r">${yen(tot)}円</td></tr></table>
+  <table class="d"><thead><tr><th style="width:17%;white-space:nowrap">実施日</th><th>内容</th><th style="width:17%">物件</th><th style="width:7%;white-space:nowrap">数量</th><th style="width:15%;white-space:nowrap">単価（税別）</th><th style="width:15%;white-space:nowrap">金額（税別）</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="t"><tr><td>小計（10％対象・税別）</td><td class="r" style="width:27.8%">${yen(sub)}円</td></tr><tr><td>消費税（10％）</td><td class="r">${yen(tax)}円</td></tr><tr><td>請求金額（税込）</td><td class="r">${yen(tot)}円</td></tr></table>
   <div class="blk"><b>【お振込先】</b>${escH(z.cfg.bank).replace(/\n/g,'<br>')}</div>
   <div class="blk"><b>【備考】</b>${escH(z.note).replace(/\n/g,'<br>')}</div>
   <script>window.onload=()=>{window.print();}<\/script></body></html>`;
@@ -6160,7 +6177,7 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204;
+const APP_VERSION = 20261204.1;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -8625,7 +8642,7 @@ function toggleUserActive(i){
 function renderLastMinuteList(){
   const el=document.getElementById('lastMinuteRoomsList');
   if(!el)return;
-  const groups=[...new Set(Object.values(ROOMS))].filter(g=>g);
+  const groups=[...new Set(Object.values(ROOMS))].filter(g=>g&&g!==CLEAN_PROP);
   el.innerHTML=groups.map(g=>{
     const isOn=(cfg.lastMinuteGroups||[]).includes(g);
     return`<label style="display:flex;align-items:center;gap:4px;font-size:.8em;cursor:pointer;background:${isOn?'var(--p)':'#f0f0f0'};color:${isOn?'#fff':'var(--t2)'};padding:4px 10px;border-radius:99px">
