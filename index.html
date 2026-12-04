@@ -6412,7 +6412,120 @@ let fbConnected = false;   // .info/connected：いま本当にFirebaseに繋が
 
 // 【2026-06-05】アプリのバージョン（デプロイのたびに必ず数字を1つ上げる）。
 // 古いコードのタブを検出して自動リロードするために使う（initFirebase内の app_version 購読を参照）。
-const APP_VERSION = 20261204.92;
+// ── 絵文字 → 単色の線アイコン（2026-12-04）──
+// 画面に出た文字の中の絵文字を、その場で線アイコンに描き替える。元のデータ・文面・判定には触らない。
+// 止めたいときは ICZ_ON=false にするだけで全部の絵文字が元に戻る。印刷用の別窓は対象外（元のまま）。
+const ICZ_ON=true;
+(function(){
+  if(!ICZ_ON||!window.MutationObserver)return;
+  const P={
+    folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+    camera:'<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    home:'<path d="M3 11l9-7 9 7v9H3v-9z"/><path d="M10 20v-6h4v6"/>',
+    bldg:'<path d="M5 21V4h10v17M15 9h4v12M3 21h18M8.5 8h3M8.5 12h3M8.5 16h3"/>',
+    tag:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.6" cy="7.6" r="1.2"/>',
+    basket:'<path d="M4 10h16l-1.5 9h-13L4 10z"/><path d="M8.5 10l2.5-6M15.5 10L13 4"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    spark:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3z"/><path d="M19 16v4M17 18h4"/>',
+    bell:'<path d="M6 17v-6a6 6 0 0112 0v6l2 2H4l2-2z"/><path d="M10 22h4"/>',
+    yen:'<circle cx="12" cy="12" r="9"/><path d="M8.5 7.5L12 12l3.5-4.5M12 12v5M9 13h6M9 15.5h6"/>',
+    file:'<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    book:'<path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M5 18a2 2 0 012-2h12M9 8h6"/>',
+    chart:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M17.5 14.3c2.4.6 4 2.6 4 5.7"/>',
+    user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>',
+    print:'<path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-5a2 2 0 012-2h14a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M7 14h10v6H7v-6z"/>',
+    down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 20h16"/>',
+    box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    bulb:'<path d="M9 17h6M10 21h4M8.5 14a6 6 0 117 0c-.6.6-1 1.5-1 2.5h-5c0-1-.4-1.900-1-2.500z"/>',
+    pencil:'<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19 4 20z"/><path d="M14 6.500l3.500 3.500"/>',
+    bolt:'<path d="M13 3L5 13.500h6L10 21l8-10.500h-6L13 3z"/>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.500-2"/>',
+    refresh:'<path d="M20 11a8 8 0 00-14.500-4M4 4v4h4M4 13a8 8 0 0014.500 4M20 20v-4h-4"/>',
+    link:'<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>',
+    clip:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    wrench:'<path d="M14.500 5.500a4.500 4.500 0 015.800 5.800L19 12l-7.500 7.500a2.100 2.100 0 01-3-3L16 9l-1.500-3.500z"/>',
+    search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+    undo:'<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/>',
+    pin:'<path d="M9 3h6l-1 6 3 3H7l3-3-1-6zM12 12v9"/>',
+    shuffle:'<path d="M3 7h3l9 10h5M3 17h3l3-3.300M13 10.300L15 7h5M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>',
+    laptop:'<rect x="5" y="5" width="14" height="10" rx="1.500"/><path d="M2.500 19h19"/>',
+    phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    warn:'<path d="M12 4L2.500 20h19L12 4z"/><path d="M12 10v5M12 17.500v.3"/>',
+    send:'<path d="M21 3L3 10.500l7 3 3 7L21 3z"/><path d="M10 13.500L21 3"/>',
+    chat:'<path d="M4 5h16v11H9l-5 4V5z"/>',
+    paper:'<path d="M19 11.500l-7.500 7.500a4.500 4.500 0 01-6.400-6.400L13 4.700a3 3 0 014.300 4.300l-7.800 7.800a1.500 1.500 0 01-2.100-2.100l7-7"/>',
+    cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+    bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5M6.500 11.500h.3"/>',
+    key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+    check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+    xmark:'<path d="M6 6l12 12M18 6L6 18"/>',
+    plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    star:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.900 6.800 19.600l1-5.800L3.500 9.700l5.900-.8L12 3.500z"/>',
+    square:'<rect x="5" y="5" width="14" height="14" rx="2"/>'
+  };
+  const M={'📂':'folder','📸':'camera','📷':'camera','⚙':'sliders','🏠':'home','🏢':'bldg','🏨':'bldg','🏷':'tag','🎟':'tag','🧺':'basket',
+    '📅':'cal','🗓':'cal','🧹':'spark','🎉':'spark','🔔':'bell','💰':'yen','💴':'yen','📄':'file','📒':'book','📚':'book','📊':'chart','📈':'trend',
+    '👥':'users','👤':'user','🖨':'print','📥':'down','📦':'box','💡':'bulb','✏':'pencil','📝':'pencil','⚡':'bolt','🔒':'lock','🔓':'unlock',
+    '🔄':'refresh','🔗':'link','📋':'clip','🗑':'trash','🔧':'wrench','🛠':'wrench','🔎':'search','↩':'undo','📌':'pin','🔀':'shuffle','💻':'laptop',
+    '📱':'phone','⚠':'warn','🚨':'warn','📮':'send','💬':'chat','📎':'paper','🤖':'cpu','🛏':'bed','🔑':'key','✅':'check','❌':'xmark','🆕':'plus',
+    '⭐':'star','⬜':'square','💸':'trend'};
+  const DOT={'🔴':'#e53935','🟢':'#43a047','🟡':'#f9a825','🔵':'#1e88e5'};
+  const keys=Object.keys(M).concat(Object.keys(DOT));
+  const RE=new RegExp('('+keys.join('|')+')\\uFE0F?','u');
+  const REG=new RegExp('('+keys.join('|')+')\\uFE0F? ?','gu');
+  const NS='http://www.w3.org/2000/svg';
+  function icon(ch,alone){
+    if(DOT[ch]){const s=document.createElement('span');s.setAttribute('data-icz',ch);
+      s.style.cssText='display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.06em;background:'+DOT[ch]+';box-shadow:0 0 0 1.5px rgba(255,255,255,.85);margin-right:'+(alone?'0':'.4em');return s;}
+    const t=document.createElement('template');
+    t.innerHTML='<svg xmlns="'+NS+'" viewBox="0 0 24 24" aria-hidden="true" data-icz="'+ch+'" style="width:1.15em;height:1.15em;vertical-align:-.2em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;margin-right:'+(alone?'0':'.3em')+'">'+P[M[ch]]+'</svg>';
+    return t.content.firstChild;
+  }
+  const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,SELECT:1,OPTION:1,TITLE:1,svg:1,SVG:1};
+  function skip(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.nodeName]||p.isContentEditable)return true;}return false;}
+  function fixText(n){
+    const v=n.nodeValue;if(!v||!RE.test(v)||skip(n))return;
+    const f=document.createDocumentFragment();let last=0,m;REG.lastIndex=0;
+    while((m=REG.exec(v))){
+      if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));
+      last=m.index+m[0].length;
+      f.appendChild(icon(m[1],!v.slice(last).trim()));
+    }
+    if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));
+    n.parentNode.replaceChild(f,n);
+  }
+  function strip(s){return s.replace(REG,'');}
+  function scan(root){
+    try{
+      if(root.nodeType===3){fixText(root);return;}
+      if(root.nodeType!==1)return;
+      if(root.nodeName==='OPTION'){if(RE.test(root.textContent))root.textContent=strip(root.textContent);return;}
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[];let n;
+      while((n=w.nextNode()))if(RE.test(n.nodeValue))a.push(n);
+      a.forEach(fixText);
+      root.querySelectorAll&&root.querySelectorAll('option,[placeholder]').forEach(e=>{
+        if(e.nodeName==='OPTION'){if(RE.test(e.textContent))e.textContent=strip(e.textContent);}
+        else{const p=e.getAttribute('placeholder');if(p&&RE.test(p))e.setAttribute('placeholder',strip(p));}
+      });
+    }catch(e){}
+  }
+  function start(){
+    scan(document.body);
+    new MutationObserver(ms=>{
+      for(const m of ms){
+        if(m.type==='characterData')scan(m.target);
+        else m.addedNodes.forEach(scan);
+      }
+    }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+const APP_VERSION = 20261204.93;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
