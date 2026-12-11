@@ -236,7 +236,7 @@ button:not(.tab):active{transform:scale(.97)}
 .renew-band .rb-paid{color:var(--green);font-weight:700}
 .renew-band .rb-btn{margin-left:auto;border:1px solid #e65100;background:#fff3e0;color:#e65100;border-radius:6px;padding:1px 8px;font-size:.92em;cursor:pointer}
 .renew-band .rb-btn.ghost{border-color:var(--b);background:none;color:var(--t3);margin-left:4px}
-/* 45日以内が全部支払い完了のときは緑で目立たせる */
+/* 30日以内が全部支払い完了のときは緑で目立たせる */
 .renew-band.done{border:2px solid #43a047;border-left:8px solid #2e7d32;background:#e8f5e9;box-shadow:0 2px 10px rgba(46,125,50,.18);padding:10px 14px;font-size:.92em}
 .renew-band.done .rb-head{font-size:1em;color:#1b5e20;font-weight:800}
 .renew-band.done .rb-head b{color:#2e7d32}
@@ -244,7 +244,7 @@ button:not(.tab):active{transform:scale(.97)}
 .renew-band.done .rb-room{font-size:1.1em}
 .renew-band.done .rb-paid{font-size:1.1em;color:#1b5e20}
 .renew-band.alert .rb-paid{font-size:1.05em}
-/* 未払いの更新が45日以内にあるときは目立たせる */
+/* 未払いの更新が30日以内にあるときは目立たせる */
 .renew-band.alert{border:2px solid #f57c00;border-left:8px solid #e65100;background:#fff3e0;box-shadow:0 2px 10px rgba(230,81,0,.18);padding:10px 14px;font-size:.92em}
 .renew-band.alert .rb-head{font-size:1em;color:#bf360c;font-weight:800}
 .renew-band.alert .rb-row{border-top-color:#ffcc80}
@@ -3509,10 +3509,10 @@ function saveRoomRenewal(tag,val){
   try{ if(document.getElementById('roomMgmtPane')&&document.getElementById('roomMgmtPane').classList.contains('on'))renderRoomMgmt(); }catch(e){}
 }
 // ── 契約更新の帯（部屋管理タブの上段・2026-12-11）──
-//   ・一番近い更新日の部屋を常に1件表示／45日以内（過ぎたものも）は全部表示
+//   ・一番近い更新日の部屋を常に1件表示／30日以内（過ぎたものも）は全部表示
 //   ・「支払い完了」は更新日ごとに記録（room_renewal_paid/{tag}={date,at}）。更新日を次の期間に直すと自動で外れる
-//   ・Chatworkへの45日前・30日前の通知はVPSのスクリプト（/opt/renew_notice）が同じデータを読む
-const RENEW_WINDOW_DAYS=45;
+//   ・Chatworkへの30日前・15日前の通知はVPSのスクリプト（/opt/renew_notice）が同じデータを読む
+const RENEW_WINDOW_DAYS=30;   // 12/11 友利さん：更新日までに払うので30日前からで足りる
 function renewPaidOf(tag,date){
   const p=(S.get(RENEW_PAID_KEY)||{})[tag];
   return p&&p.date===date?p:null;
@@ -6611,7 +6611,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261211.2;
+const APP_VERSION = 20261211.3;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
