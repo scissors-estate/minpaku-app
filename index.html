@@ -220,6 +220,22 @@ button:not(.tab):active{transform:scale(.97)}
 .omax{font-size:9.5px;font-weight:800;border-radius:4px;padding:1px 4px;line-height:13px;margin-left:1px;background:#eef1f6;color:#333}
 .ota-none{font-size:10.5px;color:var(--t3)}
 .rh-renew{font-size:10.5px;color:var(--t3);margin-top:1px}.rh-renew.soon{color:#e65100;font-weight:700}
+/* 部屋管理タブ上段：契約更新の帯（2026-12-11） */
+.rm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rm-head h2{flex:0 0 auto}
+.renew-band{flex:1 1 360px;max-width:560px;border:1px solid var(--b);border-radius:10px;padding:8px 12px;background:#fff;font-size:.8em}
+.renew-band .rb-head{font-size:.85em;color:var(--t2);font-weight:600;margin-bottom:4px}
+.renew-band .rb-head b{color:#e65100}
+.renew-band .rb-row{display:flex;align-items:center;gap:10px;padding:3px 0;flex-wrap:wrap;border-top:1px dashed var(--b)}
+.renew-band .rb-row:first-of-type{border-top:none}
+.renew-band .rb-room{font-weight:700;min-width:72px}
+.renew-band .rb-date{font-family:ui-monospace,monospace}
+.renew-band .rb-left{color:var(--t3)}
+.renew-band .rb-row.soon .rb-left{color:#e65100;font-weight:700}
+.renew-band .rb-row.paid .rb-left{color:var(--t3);font-weight:400}
+.renew-band .rb-paid{color:var(--green);font-weight:700}
+.renew-band .rb-btn{margin-left:auto;border:1px solid #e65100;background:#fff3e0;color:#e65100;border-radius:6px;padding:1px 8px;font-size:.92em;cursor:pointer}
+.renew-band .rb-btn.ghost{border-color:var(--b);background:none;color:var(--t3);margin-left:4px}
 @media(max-width:370px){.room-hdr.rh2 .rh-tg{display:none}.room-hdr.rh2{gap:6px;padding:8px 8px}.rh-r{width:86px}.rbig .v{font-size:.95em}}
 .room-detail .wf-val{min-width:0}   /* スマホで売上内訳の数字が折り返して1行ずれて見えた件（2026-10-16） */
 .disc-auto{margin-bottom:14px;border:1px solid var(--b);border-radius:10px;padding:10px 12px;background:#fff}
@@ -1264,7 +1280,7 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
 //  CONFIG & STORAGE
 // ════════════════════════════════════════════
 const CONF_KEY='mp_conf6',PREV_KEY='mp_prev6',BB_KEY='mp_bb6',ACC_KEY='mp_acc6',SNAP_KEY='mp_snap6',TRIP_COMM_KEY='mp_tripcomm6',EXP_KEY='mp_exp6',CHK_KEY='mp_chk6',PAY_KEY='mp_pay6',UTIL_KEY='mp_util6',PHOTO_KEY='mp_photo6',ROOM_RENT_KEY='mp_room_rent6',OFFICE_EXP_KEY='mp_office_exp6',AUTO_SNAP_KEY='mp_auto_snap6',ROOM_OPEN_KEY='mp_room_open6',BUZZ_KEY='mp_buzz6',DIFF_KEY='mp_diff6',PREV_BK_SNAP_KEY='mp_prevbk6',INV_EDITS_KEY='mp_invedits6',INV_HISTORY_KEY='mp_invhist6',BK_HIST_KEY='mp_bkhist6',MS_HIST_KEY='mp_mshist6',ADJ_KEY='mp_adj6',BED_KEY='mp_room_beds6',SUPPLY_PRICE_KEY='mp_supply_price6',ROOM_ALIAS_KEY='mp_room_alias6',CLEAN_LABOR_KEY='mp_clean_labor6';
-const OTA_DISC_KEY='mp_otadisc6',ROOM_RENEW_KEY='mp_room_renew6';   // OTA割引（部屋×OTA・Firebase ota_discounts）／賃貸更新日（room_renewal）2026-10-16
+const OTA_DISC_KEY='mp_otadisc6',ROOM_RENEW_KEY='mp_room_renew6',RENEW_PAID_KEY='mp_renew_paid6';   // RENEW_PAID＝更新料の支払い完了（Firebase room_renewal_paid/{tag}={date,at}・2026-12-11）   // OTA割引（部屋×OTA・Firebase ota_discounts）／賃貸更新日（room_renewal）2026-10-16
 const HIST_MAX=14; // 履歴の最大保持件数（肥大化防止のため30→14に削減）
 // 予約スナップに含める下限日：チェックアウトが「今日−35日」以降の予約だけ保存。
 // 現在宿泊中の延泊も拾える／泊まり終わった予約を誤キャンセル検知しない／サイズ激減。
@@ -3474,6 +3490,53 @@ function saveRoomRenewal(tag,val){
   if(val)d[tag]=val;else delete d[tag];
   S.set(ROOM_RENEW_KEY,d);
   renderOps();
+  try{ if(document.getElementById('roomMgmtPane')&&document.getElementById('roomMgmtPane').classList.contains('on'))renderRoomMgmt(); }catch(e){}
+}
+// ── 契約更新の帯（部屋管理タブの上段・2026-12-11）──
+//   ・一番近い更新日の部屋を常に1件表示／45日以内（過ぎたものも）は全部表示
+//   ・「支払い完了」は更新日ごとに記録（room_renewal_paid/{tag}={date,at}）。更新日を次の期間に直すと自動で外れる
+//   ・Chatworkへの45日前・30日前の通知はVPSのスクリプト（/opt/renew_notice）が同じデータを読む
+const RENEW_WINDOW_DAYS=45;
+function renewPaidOf(tag,date){
+  const p=(S.get(RENEW_PAID_KEY)||{})[tag];
+  return p&&p.date===date?p:null;
+}
+function renewList(){
+  const d=S.get(ROOM_RENEW_KEY)||{};
+  const today=new Date(localDateStr()+'T00:00:00');
+  return Object.keys(d).filter(tag=>!(ROOMS[tag]||'').includes('代行')&&!isCleanSvc(tag)).map(tag=>{
+    const date=String(d[tag]);const [y,m,dd]=date.split('-').map(Number);
+    if(!y||!m||!dd)return null;
+    return {tag,date,y,m,dd,days:Math.round((new Date(y,m-1,dd)-today)/864e5),paid:renewPaidOf(tag,date)};
+  }).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)||a.tag.localeCompare(b.tag));
+}
+function renewBandHTML(){
+  const all=renewList();
+  if(!all.length)return '';
+  const near=all.filter(r=>r.days<=RENEW_WINDOW_DAYS);
+  const rows=near.length?near:[all[0]];
+  const line=r=>{
+    const left=r.days<0?`${-r.days}日経過`:r.days===0?'今日':`あと${r.days}日`;
+    const st=r.paid
+      ?`<span class="rb-paid">✅ 支払い完了</span><button data-edit class="rb-btn ghost" onclick="setRenewPaid('${r.tag}','${r.date}',false)" title="支払い完了を取り消す">取消</button>`
+      :(r.days<=RENEW_WINDOW_DAYS?`<button data-edit class="rb-btn" onclick="setRenewPaid('${r.tag}','${r.date}',true)">支払い完了にする</button>`:'');
+    return `<div class="rb-row${r.paid?' paid':(r.days<=RENEW_WINDOW_DAYS?' soon':'')}"><span class="rb-room">${r.tag}</span><span class="rb-date">${r.y}/${r.m}/${r.dd}</span><span class="rb-left">${left}</span>${st}</div>`;
+  };
+  const head=near.length?`契約更新 ${RENEW_WINDOW_DAYS}日以内 <b>${near.length}件</b>`:'次の契約更新';
+  return `<div class="renew-band"><div class="rb-head">📄 ${head}</div>${rows.map(line).join('')}</div>`;
+}
+function setRenewPaid(tag,date,on){
+  if(on&&!confirm(`${tag}（更新日 ${date.replace(/-/g,'/')}）の更新料を「支払い完了」にしますか？`))return;
+  const d=S.get(RENEW_PAID_KEY)||{};
+  if(on)d[tag]={date,at:localDateStr()};else delete d[tag];
+  _origSset(RENEW_PAID_KEY,d);   // 全体書き込みはしない（下の1部屋分だけFirebaseへ）
+  try{
+    if(typeof fbDB!=='undefined'&&fbDB){
+      const ref=fbDB.ref('room_renewal_paid/'+tag);
+      (on?ref.set(d[tag]):ref.remove()).catch(e=>alert('保存に失敗しました：'+e.message));
+    }
+  }catch(e){}
+  renderRoomMgmt();
 }
 function togRoom(rdId,tiId){
   const rd=document.getElementById(rdId),ti=document.getElementById(tiId);
@@ -6351,7 +6414,7 @@ function renderRoomMgmt(){
   </div>`;
 
   el.innerHTML=`<div class="sec">
-    <h2>🏠 部屋管理 <span class="pill">${allTags.length}部屋</span></h2>
+    <div class="rm-head"><h2>🏠 部屋管理 <span class="pill">${allTags.length}部屋</span></h2>${renewBandHTML()}</div>
     <div style="font-size:.78em;color:var(--t3);margin-bottom:12px">家賃は税込で入力。適用開始月を指定すると月ごとに自動切替されます。</div>
     ${aliasSectionHTML()}
     ${officeSection}
@@ -6532,7 +6595,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261204.95;
+const APP_VERSION = 20261211;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6812,6 +6875,10 @@ function initFirebase(){
     fbDB.ref('ota_discounts').on('value', snap => {
       _origSset(OTA_DISC_KEY, snap.val() || {});
       try{ if(Object.keys(BK).length)renderOps(); if(document.getElementById('discPane')&&document.getElementById('discPane').classList.contains('on'))renderDisc(); }catch(e){}
+    });
+    fbDB.ref('room_renewal_paid').on('value', snap => {   // 更新料の支払い完了（2026-12-11）
+      _origSset(RENEW_PAID_KEY, snap.val() || {});
+      try{ if(document.getElementById('roomMgmtPane')&&document.getElementById('roomMgmtPane').classList.contains('on'))renderRoomMgmt(); }catch(e){}
     });
     fbDB.ref('room_renewal').on('value', snap => {
       _origSset(ROOM_RENEW_KEY, snap.val() || {});
