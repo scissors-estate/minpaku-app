@@ -694,7 +694,13 @@ body.view-bookchg #diffPane [data-edit]{display:none !important}
 }
 /* 清掃費まとめ（cleansum）— view: 単価編集を隠す（閲覧のみ） */
 body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
+/* ── 埋め込み表示（?embed=ops・2026-12-21）：OTA経営分析の「運営」タブに運営タブだけを出す。普段の画面には影響しない ── */
+.embed-ops .hdr,.embed-ops .tabs,.embed-ops #splashScreen{display:none!important}
+.embed-ops .pane{display:none!important}.embed-ops #opsPane{display:block!important}
+.embed-ops body.embed-noops #opsPane{display:none!important}
+.embed-ops body.embed-noops #mainApp::before{content:"このユーザーは運営タブを見られません";display:block;padding:40px 16px;text-align:center;color:#666}
 </style>
+<script>if(/[?&]embed=ops(&|$)/.test(location.search))document.documentElement.classList.add('embed-ops');</script>
 </head>
 <body>
 
@@ -1435,6 +1441,8 @@ function applyUserPerms(){
     // body に view-* クラスをつけてCSSで編集系UIを制御
     document.body.classList.toggle('view-'+key, p==='view');
   });
+  // 埋め込み表示（?embed=ops）：運営タブの権限が無い人には運営タブを出さない（2026-12-21）
+  document.body.classList.toggle('embed-noops',(perms.operating||'none')==='none');
   // currentUser がどのタブにも入れない場合は仕方なく運営タブを表示しておく安全策
   // （ここでは特に何もしない）
 }
@@ -6616,7 +6624,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261211.4;
+const APP_VERSION = 20261221;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
