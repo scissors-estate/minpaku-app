@@ -1508,7 +1508,7 @@ function populateLoginUsers(){
   if(!sel)return;
   const cur=sel.value;
   sel.innerHTML='<option value="">ユーザーを選択してください</option>'+
-    USERS.filter(u=>u.active!==false).map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${u.name}</option>`).join('');
+    (_loginNames||USERS.filter(u=>u.active!==false)).map(u=>`<option value="${u.id}" ${u.id===cur?'selected':''}>${u.name}</option>`).join('');
   // If no custom users loaded yet, the hardcoded defaults remain from HTML
   if(USERS.length>0)sel.querySelector('option[value=""]') && (sel.options[0].text='ユーザーを選択してください');
 }
@@ -1557,9 +1557,9 @@ function sessToken(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)).to
 function stripPw(list){return (list||[]).filter(u=>u&&u.id).map(u=>{const o={...u};delete o.pw;return o;});}
 const SESSION_DAYS=30;
 
-function saveSession(userId,token){
+function saveSession(userId,token,user){
   const expires=Date.now()+SESSION_DAYS*24*60*60*1000;
-  localStorage.setItem(SESSION_KEY,JSON.stringify({uid:userId,token:token,expires:expires}));
+  localStorage.setItem(SESSION_KEY,JSON.stringify({uid:userId,token:token,user:user,expires:expires}));
 }
 function clearSession(){
   localStorage.removeItem(SESSION_KEY);
@@ -1579,7 +1579,9 @@ function tryAutoLogin(){
   try{
     const s=JSON.parse(raw);
     if(Date.now()>s.expires){clearSession();return false;}
-    const user=USERS.find(u=>u.active!==false&&u.id===s.uid);
+    let user=USERS.find(u=>u.id===s.uid);
+    if(user&&user.active===false)user=null;
+    else if(!user&&s.user&&s.user.id===s.uid){user=s.user;USERS.push(user);ensureUserPerms();}   // 名簿がまだ届いていない端末
     if(!s.token||!user){clearSession();return false;}
     currentUser=user;
     enterApp();
@@ -1613,6 +1615,11 @@ function enterApp(){
   initApp();
 }
 
+// ログイン画面の名前はサーバーから受け取る（初めて使う端末でも全員の名前が出る）。受け取れなければ手元の控えのまま
+let _loginNames=null;
+async function loadLoginNames(){
+  try{_loginNames=await authPost('/app/names',{});populateLoginUsers();}catch(e){}
+}
 function pwErr(t){const el=document.getElementById('pwErr');if(el){el.textContent=t;el.style.display=t?'block':'none';}}
 let _pwMust=false,_pwBusy=false;
 // 新しいパスワードの欄を出す／しまう（self=自分から変えるとき）
@@ -1640,11 +1647,13 @@ async function checkPw(){
     }
     const d=await authPost('/app/login',{id:uid,pw:pw});
     if(d.must){pwAsk(true);document.getElementById('pwNew1').focus();return;}
-    const user=USERS.find(u=>u.active!==false&&u.id===d.id);
-    if(!user)throw new Error('名簿を読み込み中です。数秒待ってからもう一度お試しください');
+    const user=stripPw([d.user])[0];
+    const at=USERS.findIndex(u=>u.id===user.id);
+    if(at<0)USERS.push(user);else USERS[at]=user;
+    ensureUserPerms();
     pwEl.value='';pwAsk(false);
     currentUser=user;
-    saveSession(d.id,d.token);
+    saveSession(d.id,d.token,user);
     buzz([30,50,30]);
     enterApp();
   }catch(e){pwErr(e.message);if(e.status===401)pwEl.value='';}
@@ -6668,7 +6677,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261225;
+const APP_VERSION = 20261225.1;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -9260,7 +9269,7 @@ function getLastMinuteRooms(ds){
 loadCfg();
 // DOMが確実に読み込まれてから実行
 function onReady(){
-  populateLoginUsers();
+  populateLoginUsers();loadLoginNames();
   if(!tryAutoLogin()){
     document.getElementById('pwInp').focus();
   }
