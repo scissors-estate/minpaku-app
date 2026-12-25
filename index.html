@@ -738,9 +738,15 @@ body.view-cleansum #cleanSumPane #supplyPriceBox{display:none !important}
         <option value="staff1">スタッフ</option>
       </select>
     </div>
-    <input class="pw-inp" id="pwInp" type="password" placeholder="パスワード" maxlength="32" onkeydown="if(event.key==='Enter')checkPw()">
-    <button class="pw-btn" onclick="checkPw()">ログイン</button>
-    <div class="pw-err" id="pwErr">ユーザー名またはパスワードが違います</div>
+    <input class="pw-inp" id="pwInp" type="password" placeholder="パスワード" maxlength="64" autocomplete="current-password" onkeydown="if(event.key==='Enter')checkPw()">
+    <div id="pwNewBox" style="display:none;margin-top:12px">
+      <p id="pwNewMsg" style="margin-bottom:8px">初めてのログインです。ご自分のパスワードを決めてください（8文字以上・ほかで使っていないもの）</p>
+      <input class="pw-inp" id="pwNew1" type="password" placeholder="新しいパスワード" maxlength="64" autocomplete="new-password" style="margin-bottom:8px">
+      <input class="pw-inp" id="pwNew2" type="password" placeholder="新しいパスワード（もう一度）" maxlength="64" autocomplete="new-password" onkeydown="if(event.key==='Enter')checkPw()">
+    </div>
+    <button class="pw-btn" id="pwBtn" onclick="checkPw()">ログイン</button>
+    <div class="pw-err" id="pwErr" role="alert"></div>
+    <button type="button" id="pwChg" onclick="pwAsk(true,true)" style="margin-top:12px;background:none;border:none;color:var(--t2);font-size:.8em;text-decoration:underline;cursor:pointer">パスワードを変える</button>
   </div>
 </div>
 
@@ -1342,7 +1348,7 @@ function buzz(pattern){
 }
 
 let cfg={
-  pw:'minpaku2026',defaultRent:3912091,
+  defaultRent:3912091,
   issuer:'株式会社シザースエステート',addr:'335-0013 埼玉県戸田市喜沢1-11-6',
   tel:'048-299-9821 / FAX:048-299-9822',reg:'T7030001122008',
   recip:'株式会社シザースコーポレーション',fee:10000,
@@ -1360,9 +1366,9 @@ let cfg={
 
 // ⑬ Users
 let USERS=[
-  {id:'admin',name:'管理者',pw:'minpaku2026',role:'admin'},
-  {id:'office1',name:'事務経理',pw:'office2026',role:'admin'},
-  {id:'staff1',name:'スタッフ',pw:'staff2026',role:'staff'}
+  {id:'admin',name:'管理者',role:'admin'},
+  {id:'office1',name:'事務経理',role:'admin'},
+  {id:'staff1',name:'スタッフ',role:'staff'}
 ];
 let currentUser=null;
 
@@ -1476,7 +1482,7 @@ function _warnStorageFull(){
 }
 function loadCfg(){
   const s=S.get(CONF_KEY);if(s)Object.assign(cfg,s);
-  const u=S.get('mp_users6');if(u&&u.length)USERS=u;
+  const u=S.get('mp_users6');if(u&&u.length){USERS=stripPw(u);try{localStorage.setItem('mp_users6',JSON.stringify(USERS));}catch(e){}}
   ensureUserPerms();
 }
 // 【2026-12-04】請求書設定（発行元・住所・TEL・登録番号・宛先・代行費用・振込先・請求書番号）は全端末で共有（Firebase invoice_config）。
@@ -1535,12 +1541,25 @@ function selectLoginUser(id,name){
 }
 
 // ── AUTO LOGIN (30日間セッション維持) ──
-const SESSION_KEY='mp_session6';
+// 【2026-12-25】パスワードの確かめは会社のサーバーで行う（名簿＝Firebase users にはパスワードを置かない）
+const AUTH_API=(location.hostname==='localhost'?'http://localhost:8795':'https://scissors-estate.jp/ota/api');
+const SESSION_KEY='mp_session7';
+try{localStorage.removeItem('mp_session6');}catch(e){}
+async function authPost(path,body){
+  let r;
+  try{r=await fetch(AUTH_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+  catch(e){const x=new Error('ログインの確認先につながりませんでした。少し待ってからもう一度お試しください');x.status=0;throw x;}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const x=new Error(d.detail||'ログインできませんでした');x.status=r.status;throw x;}
+  return d;
+}
+function sessToken(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)).token||'';}catch(e){return '';}}
+function stripPw(list){return (list||[]).filter(u=>u&&u.id).map(u=>{const o={...u};delete o.pw;return o;});}
 const SESSION_DAYS=30;
 
-function saveSession(userId){
+function saveSession(userId,token){
   const expires=Date.now()+SESSION_DAYS*24*60*60*1000;
-  localStorage.setItem(SESSION_KEY,JSON.stringify({uid:userId,expires:expires}));
+  localStorage.setItem(SESSION_KEY,JSON.stringify({uid:userId,token:token,expires:expires}));
 }
 function clearSession(){
   localStorage.removeItem(SESSION_KEY);
@@ -1561,15 +1580,18 @@ function tryAutoLogin(){
     const s=JSON.parse(raw);
     if(Date.now()>s.expires){clearSession();return false;}
     const user=USERS.find(u=>u.active!==false&&u.id===s.uid);
-    if(!user){clearSession();return false;}
+    if(!s.token||!user){clearSession();return false;}
     currentUser=user;
     enterApp();
     refreshSession();
+    // サーバーにも確かめる。はっきり「だめ」と返ったときだけログイン画面へ（つながらないだけなら、そのまま使える）
+    authPost('/app/check',{token:s.token}).catch(e=>{if(e.status===401&&sessToken()===s.token){logout();pwErr('もう一度ログインしてください');}});
     return true;
   }catch(e){clearSession();return false;}
 }
 function logout(){
-  clearSession();
+  const _t=sessToken();if(_t)authPost('/app/logout',{token:_t}).catch(()=>{});
+  clearSession();pwAsk(false);pwErr('');
   currentUser=null;
   document.getElementById('mainApp').style.display='none';
   document.getElementById('pwScreen').style.display='flex';
@@ -1591,23 +1613,42 @@ function enterApp(){
   initApp();
 }
 
-function checkPw(){
-  const sel=document.getElementById('loginUser');
-  const uid=sel?sel.value:'';
-  const pwEl=document.getElementById('pwInp');
-  const pw=pwEl?pwEl.value:'';
-  if(!uid){
-    alert('ユーザーを選択してください');return;
-  }
-  const user=USERS.find(u=>u.active!==false&&u.id===uid&&u.pw===pw);
-  if(!user){
-    alert('パスワードが違います。ID:'+uid+' PW文字数:'+pw.length+' USERS数:'+USERS.length);
-    if(pwEl)pwEl.value='';return;
-  }
-  currentUser=user;
-  saveSession(uid);
-  buzz([30,50,30]);
-  enterApp();
+function pwErr(t){const el=document.getElementById('pwErr');if(el){el.textContent=t;el.style.display=t?'block':'none';}}
+let _pwMust=false,_pwBusy=false;
+// 新しいパスワードの欄を出す／しまう（self=自分から変えるとき）
+function pwAsk(on,self){
+  _pwMust=!!on;
+  document.getElementById('pwNewBox').style.display=on?'block':'none';
+  document.getElementById('pwBtn').textContent=on?'このパスワードに決める':'ログイン';
+  document.getElementById('pwChg').style.display=on?'none':'inline';
+  document.getElementById('pwNewMsg').textContent=self?'名前と今のパスワードを入れて、新しいパスワードを決めてください（8文字以上・ほかで使っていないもの）':'初めてのログインです。ご自分のパスワードを決めてください（8文字以上・ほかで使っていないもの）';
+  ['pwNew1','pwNew2'].forEach(k=>{document.getElementById(k).value='';});
+}
+async function checkPw(){
+  if(_pwBusy)return;
+  const uid=document.getElementById('loginUser').value,pwEl=document.getElementById('pwInp');
+  let pw=pwEl.value;
+  if(!uid){pwErr('ユーザーを選択してください');return;}
+  if(!pw){pwErr('パスワードを入れてください');return;}
+  pwErr('');_pwBusy=true;document.getElementById('pwBtn').disabled=true;
+  try{
+    if(_pwMust){
+      const n1=document.getElementById('pwNew1').value;
+      if(n1!==document.getElementById('pwNew2').value)throw new Error('新しいパスワードが2回とも同じになっていません');
+      await authPost('/setpw',{id:uid,pw:pw,new:n1});
+      pw=n1;
+    }
+    const d=await authPost('/app/login',{id:uid,pw:pw});
+    if(d.must){pwAsk(true);document.getElementById('pwNew1').focus();return;}
+    const user=USERS.find(u=>u.active!==false&&u.id===d.id);
+    if(!user)throw new Error('名簿を読み込み中です。数秒待ってからもう一度お試しください');
+    pwEl.value='';pwAsk(false);
+    currentUser=user;
+    saveSession(d.id,d.token);
+    buzz([30,50,30]);
+    enterApp();
+  }catch(e){pwErr(e.message);if(e.status===401)pwEl.value='';}
+  finally{_pwBusy=false;document.getElementById('pwBtn').disabled=false;}
 }
 
 // ════════════════════════════════════════════
@@ -6627,7 +6668,7 @@ const ICZ_ON=true;
   }
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
-const APP_VERSION = 20261221.4;
+const APP_VERSION = 20261225;
 let _verReloading = false;
 // 【2026-07-05】無限リロードの安全弁（7/3のPagesビルド障害の教訓をコード化）:
 // 弁①: リロード前に「配信中のindex.htmlのAPP_VERSION」を実確認。まだ古い（Pages未反映/CDNキャッシュ）なら
@@ -6813,7 +6854,7 @@ function initFirebase(){
       if(val && Array.isArray(val) && val.length){
         // メモリ上のUSERSをFirebaseの内容で更新
         USERS.length = 0;
-        USERS.push(...val);
+        USERS.push(...stripPw(val));
         ensureUserPerms();
         // localStorageに直接書く（fbWriteの誘発を避けるため S.set は使わない）
         try{ localStorage.setItem('mp_users6', JSON.stringify(USERS)); }catch(e){}
@@ -6831,7 +6872,7 @@ function initFirebase(){
       } else {
         // Firebase側にデータが無い → ローカルにあればシード（このPCのデータが正となる）
         const local = S.get('mp_users6');
-        if(local && local.length) fbWrite('users', local);
+        if(local && local.length) fbWrite('users', stripPw(local));
       }
     });
     fbDB.ref('expenses').on('value', snap => {
@@ -7268,7 +7309,7 @@ S.set = function(k, v){
   if(k === ROOM_RENEW_KEY) fbWrite('room_renewal', v);   // 賃貸更新日（2026-10-16）
   if(k === BB_KEY)       fbWrite('bb_notes', v);
   if(k === ADJ_KEY)      fbWrite('adjustments', v);
-  if(k === 'mp_users6')  fbWrite('users', v);
+  if(k === 'mp_users6')  fbWrite('users', stripPw(v));
   if(k === ROOM_ALIAS_KEY) fbWrite('room_alias', v);
 };
 
@@ -7278,7 +7319,7 @@ function renderUserList(){
   el.innerHTML=(USERS||[]).map((u,i)=>`
     <div style="display:grid;grid-template-columns:1fr 1fr 80px auto;gap:5px;align-items:center;margin-bottom:5px">
       <input style="border:1.5px solid var(--b);border-radius:5px;padding:4px 7px;font-size:.78em;outline:none" value="${u.name}" onchange="USERS[${i}].name=this.value">
-      <input style="border:1.5px solid var(--b);border-radius:5px;padding:4px 7px;font-size:.78em;outline:none" type="password" placeholder="パスワード変更" onchange="USERS[${i}].pw=this.value||USERS[${i}].pw">
+      <span style="font-size:.7em;color:var(--t3)">PWは「ユーザー管理」で</span>
       <select style="border:1.5px solid var(--b);border-radius:5px;padding:4px 5px;font-size:.75em;outline:none" onchange="USERS[${i}].role=this.value">
         <option value="admin" ${u.role==='admin'?'selected':''}>管理者</option>
         <option value="staff" ${u.role==='staff'?'selected':''}>スタッフ</option>
@@ -7288,7 +7329,7 @@ function renderUserList(){
 }
 function addUserRow(){
   const newId='user'+Date.now();
-  USERS.push({id:newId,name:'新ユーザー',pw:'pass'+Math.floor(Math.random()*9000+1000),role:'staff'});
+  USERS.push({id:newId,name:'新ユーザー',role:'staff'});
   renderUserList();
 }
 
@@ -8991,15 +9032,17 @@ function renderUserMgmt(){
   }).join('');
 }
 
-function addNewUser(){
+async function addNewUser(){
   const name=prompt('表示名を入力してください');
   if(!name)return;
   const id=prompt('ユーザーIDを入力してください');
   if(!id)return;
-  const pw=prompt('初期パスワードを入力してください');
+  if(USERS.some(u=>u.id===id||u.name===name)){alert('同じ表示名かIDの人がいます');return;}
+  const pw=prompt('初期パスワードを入力してください（8文字以上。本人が最初に入るとき、自分のものに変えます）');
   if(!pw)return;
   const role=prompt('権限を入力してください（admin / office / staff）')||'staff';
-  USERS.push({id,name,pw,role,active:true,perms:getDefaultPerms(role)});
+  try{await authPost('/app/pw',{token:sessToken(),id,pw});}catch(e){alert('追加できませんでした：'+e.message);return;}
+  USERS.push({id,name,role,active:true,perms:getDefaultPerms(role)});
   S.set('mp_users6',USERS);
   renderUserMgmt();populateLoginUsers();
   alert('✅ ユーザーを追加しました\n細かい権限は「編集」ボタンから設定できます（管理者のみ）');
@@ -9103,12 +9146,14 @@ function saveUserEditModal(i){
   alert('✅ 更新しました');
 }
 
-function changePw(i){
-  const pw1=prompt('新しいパスワードを入力');if(!pw1)return;
+async function changePw(i){
+  const u=USERS[i];if(!u)return;
+  if(currentUser&&u.id===currentUser.id){alert('ご自分のパスワードは、いったんログアウトして、ログイン画面の「パスワードを変える」から変えてください');return;}
+  const pw1=prompt(u.name+' さんの初期パスワードを入力（8文字以上。本人が次に入るとき、自分のものに変えます）');if(!pw1)return;
   const pw2=prompt('確認のため再入力');
   if(pw1!==pw2){alert('パスワードが一致しません');return;}
-  USERS[i].pw=pw1;
-  S.set('mp_users6',USERS);alert('✅ パスワードを変更しました');
+  try{await authPost('/app/pw',{token:sessToken(),id:u.id,pw:pw1});alert('✅ 初期パスワードを設定しました');}
+  catch(e){alert('変更できませんでした：'+e.message);}
 }
 
 function toggleUserActive(i){
